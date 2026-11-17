@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Awesome Movie Database</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            color: #222;
+        }
+
+        header {
+            background-color: #172554;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        nav {
+            background-color: #1e3a8a;
+            padding: 15px;
+            text-align: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 15px;
+        }
+
+        main {
+            padding: 30px;
+            text-align: center;
+        }
+
+        input {
+            padding: 12px;
+            width: 60%;
+            max-width: 400px;
+        }
+
+        button {
+            padding: 12px 20px;
+            background-color: #1e3a8a;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .movie-card {
+            display: inline-block;
+            background: white;
+            padding: 20px;
+            margin: 15px;
+            width: 180px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Awesome Movie Database</h1>
+    <p>Discover and explore your favorite movies</p>
+</header>
+
+<nav>
+    <a href="#">Home</a>
+    <a href="#">Movies</a>
+    <a href="#">People</a>
+    <a href="#">Lists</a>
+    <a href="#">Discussions</a>
+</nav>
+
+<main>
+    <h2>Welcome!</h2>
+    <p>Search for movies and explore our database.</p>
+
+    <input type="text" placeholder="Search for a movie...">
+    <button>Search</button>
+
+    <h2>Featured Movies</h2>
+
+    <div class="movie-card">
+        <h3>Inception</h3>
+        <p>Science Fiction</p>
+        <p>2010</p>
+    </div>
+
+    <div class="movie-card">
+        <h3>Interstellar</h3>
+        <p>Science Fiction</p>
+        <p>2014</p>
+    </div>
+
+    <div class="movie-card">
+        <h3>The Dark Knight</h3>
+        <p>Action</p>
+        <p>2008</p>
+    </div>
+</main>
+
+</body>
+</html>
