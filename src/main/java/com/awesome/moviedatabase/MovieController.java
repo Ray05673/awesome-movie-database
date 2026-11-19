@@ -2,6 +2,8 @@ package com.awesome.moviedatabase;
 
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequestMapping("/api/movies")
@@ -17,4 +19,10 @@ public class MovieController {
     public List<Movie> searchMovies(@RequestParam String name) {
         return movieRepository.findByNameContainingIgnoreCase(name);
     }
+
+    @GetMapping
+    public List<Movie> getAllMovies() {
+        return movieRepository.findAll();
+    }
+
 }
