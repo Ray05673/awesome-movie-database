@@ -25,4 +25,9 @@ public class MovieController {
         return movieRepository.findAll();
     }
 
+    @GetMapping("/{id}")
+    public Movie getMovieById(@PathVariable int id) {
+        return movieRepository.findById(id).orElse(null);
+    }
+
 }
