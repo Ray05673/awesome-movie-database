@@ -198,4 +198,17 @@ async function searchMovies() {
 }
 </script>
 </body>
+<section id="addMovieSection">
+    <h2>Add a Movie</h2>
+
+    <input type="text" id="movieName" placeholder="Movie name">
+    <input type="text" id="movieGenre" placeholder="Genre">
+    <input type="number" id="movieRuntime" placeholder="Runtime (minutes)">
+    <input type="date" id="movieReleaseDate">
+    <textarea id="movieDescription" placeholder="Movie description"></textarea>
+
+    <button onclick="addMovie()">Add Movie</button>
+
+    <p id="addMovieMessage"></p>
+</section>
 </html>
