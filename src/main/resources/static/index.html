@@ -213,6 +213,43 @@ async function searchMovies() {
         results.innerHTML = "Error searching movies.";
     }
 }
+async function addMovie() {
+    const movie = {
+        name: document.getElementById("movieName").value,
+        genre: document.getElementById("movieGenre").value,
+        runTime: parseInt(document.getElementById("movieRuntime").value),
+        releaseDate: document.getElementById("movieReleaseDate").value,
+        description: document.getElementById("movieDescription").value
+    };
+
+    try {
+        const response = await fetch("/api/movies", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(movie)
+        });
+
+        if (response.ok) {
+            document.getElementById("addMovieMessage").textContent =
+                "Movie added successfully!";
+
+            document.getElementById("movieName").value = "";
+            document.getElementById("movieGenre").value = "";
+            document.getElementById("movieRuntime").value = "";
+            document.getElementById("movieReleaseDate").value = "";
+            document.getElementById("movieDescription").value = "";
+        } else {
+            document.getElementById("addMovieMessage").textContent =
+                "Error adding movie.";
+        }
+
+    } catch (error) {
+        document.getElementById("addMovieMessage").textContent =
+            "Could not connect to the server.";
+    }
+}
 </script>
 </body>
 </html>
