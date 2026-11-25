@@ -1,3 +1,4 @@
+
 package com.awesome.moviedatabase;
 
 import jakarta.persistence.*;
@@ -5,13 +6,14 @@ import jakarta.persistence.*;
 @Entity
 @Table(name = "User", schema = "AwesomeMovieDatabase")
 public class User {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "U_ID")
     private Integer id;
 
     @Column(name = "userName")
-    private String username;
+    private String userName;
 
     @Column(name = "password")
     private String password;
@@ -21,6 +23,29 @@ public class User {
 
     @Column(name = "role")
     private String role = "USER";
+
+    public User() {
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public String getUserName() {
+        return userName;
+    }
+
+    public void setUserName(String userName) {
+        this.userName = userName;
+    }
+
+    public String getPassword() {
+        return password;
+    }
 
     public void setPassword(String password) {
         this.password = password;
