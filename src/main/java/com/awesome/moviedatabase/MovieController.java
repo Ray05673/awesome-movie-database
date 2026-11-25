@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 
 @RestController
 @RequestMapping("/api/movies")
@@ -52,4 +53,12 @@ public class MovieController {
     public void deleteMovie(@PathVariable Integer id) {
         movieRepository.deleteById(id);
     }
+
+    @PostMapping
+    public Movie addMovie(@RequestBody Movie movie) {
+        // TODO: process POST request
+
+        return movieRepository.save(movie);
+    }
+
 }
