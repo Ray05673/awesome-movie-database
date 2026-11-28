@@ -33,4 +33,9 @@ public class AdminControl {
 
         return "admin-dashboard";
     }
+
+    @GetMapping("/movies")
+    public String manageMovies() {
+        return "admin-movies";
+    }
 }
