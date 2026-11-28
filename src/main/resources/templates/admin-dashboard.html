@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Awesome Movie Database</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f3f8;
+            color: #222;
+        }
+
+        header {
+            background: #192750;
+            color: white;
+            padding: 22px 30px;
+        }
+
+        .container {
+            padding: 30px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            flex: 1;
+            min-width: 200px;
+            box-shadow: 0 2px 8px #00000012;
+        }
+
+        .card h3 {
+            color: #555;
+        }
+
+        .card p {
+            font-size: 30px;
+            font-weight: bold;
+            color: #23418c;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 25px;
+        }
+
+        button {
+            background: #23418c;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        button:hover {
+            background: #192750;
+        }
+
+        a {
+            color: white;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Awesome Movie Database</h1>
+    <p>Administrator Dashboard</p>
+</header>
+
+<div class="container">
+
+    <h2>Welcome, Admin!</h2>
+    <p>Manage your movie database and users.</p>
+
+    <div class="stats">
+
+        <div class="card">
+            <h3>Total Movies</h3>
+            <p>--</p>
+        </div>
+
+        <div class="card">
+            <h3>Registered Users</h3>
+            <p>--</p>
+        </div>
+
+        <div class="card">
+            <h3>Discussions</h3>
+            <p>--</p>
+        </div>
+
+    </div>
+
+    <div class="section">
+        <h2>Movie Management</h2>
+        <p>Add, edit, and manage movies in the database.</p>
+        <button type="button">Manage Movies</button>
+    </div>
+
+    <div class="section">
+        <h2>User Management</h2>
+        <p>View and manage registered users.</p>
+        <button type="button">Manage Users</button>
+    </div>
+
+    <div class="section">
+        <h2>Administration</h2>
+        <p>Manage your website and database.</p>
+        <button type="button" onclick="window.location.href='/logout'">
+            Log Out
+        </button>
+    </div>
+
+</div>
+
+</body>
+</html>
