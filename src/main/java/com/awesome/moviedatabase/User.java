@@ -1,7 +1,7 @@
-
 package com.awesome.moviedatabase;
 
 import jakarta.persistence.*;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 @Entity
 @Table(name = "User", schema = "AwesomeMovieDatabase")
