@@ -10,9 +10,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 public class AdminControl {
 
     private final MovieRepository movieRepository;
+    private final UserRepository userRepository;
 
-    public AdminControl(MovieRepository movieRepository) {
+    public AdminControl(MovieRepository movieRepository, UserRepository userRepository) {
         this.movieRepository = movieRepository;
+        this.userRepository = userRepository;
     }
 
     @GetMapping("/dashboard")
