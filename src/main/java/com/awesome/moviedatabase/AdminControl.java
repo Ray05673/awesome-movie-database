@@ -11,10 +11,13 @@ public class AdminControl {
 
     private final MovieRepository movieRepository;
     private final UserRepository userRepository;
+    private final DiscussionRepository discussionRepository;
 
-    public AdminControl(MovieRepository movieRepository, UserRepository userRepository) {
+    public AdminControl(MovieRepository movieRepository, UserRepository userRepository,
+            DiscussionRepository discussionRepository) {
         this.movieRepository = movieRepository;
         this.userRepository = userRepository;
+        this.discussionRepository = discussionRepository;
     }
 
     @GetMapping("/dashboard")
