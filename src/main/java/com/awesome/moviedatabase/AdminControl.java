@@ -21,8 +21,10 @@ public class AdminControl {
     public String dashboard(Model model) {
 
         long totalMovies = movieRepository.count();
+        long totalUsers = userRepository.count();
 
         model.addAttribute("totalMovies", totalMovies);
+        model.addAttribute("totalUsers", totalUsers);
 
         return "admin-dashboard";
     }
