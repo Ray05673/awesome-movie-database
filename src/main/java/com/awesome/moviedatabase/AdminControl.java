@@ -25,9 +25,11 @@ public class AdminControl {
 
         long totalMovies = movieRepository.count();
         long totalUsers = userRepository.count();
+        long totalDiscussions = discussionRepository.count();
 
         model.addAttribute("totalMovies", totalMovies);
         model.addAttribute("totalUsers", totalUsers);
+        model.addAttribute("totalDiscussions", totalDiscussions);
 
         return "admin-dashboard";
     }
