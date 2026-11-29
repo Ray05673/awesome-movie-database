@@ -59,6 +59,9 @@
     </style>
   </head>
 
+  <meta name="_csrf" th:content="${_csrf.token}" />
+  <meta name="_csrf_header" th:content="${_csrf.headerName}" />
+
   <body>
     <a class="back-link" href="/admin/dashboard">← Back to Dashboard</a>
 
@@ -205,6 +208,11 @@
               method: "POST",
               headers: {
                 "Content-Type": "application/json",
+                [document
+                  .querySelector('meta[name="_csrf_header"]')
+                  .getAttribute("content")]: document
+                  .querySelector('meta[name="_csrf"]')
+                  .getAttribute("content"),
               },
               body: JSON.stringify(movie),
             });
