@@ -94,13 +94,14 @@
           <th>Genre</th>
           <th>Runtime</th>
           <th>Release Date</th>
+          <th>Description</th>
           <th>Action</th>
         </tr>
       </thead>
 
       <tbody id="movieTable">
         <tr>
-          <td colspan="6">Loading movies...</td>
+          <td colspan="7">Loading movies...</td>
         </tr>
       </tbody>
     </table>
@@ -120,7 +121,7 @@
           table.innerHTML = "";
 
           if (movies.length === 0) {
-            table.innerHTML = '<tr><td colspan="6">No movies found.</td></tr>';
+            table.innerHTML = '<tr><td colspan="7">No movies found.</td></tr>';
             return;
           }
 
@@ -133,6 +134,7 @@
               movie.genre,
               movie.runTime,
               movie.releaseDate,
+              movie.description,
             ];
 
             values.forEach((value) => {
@@ -156,7 +158,7 @@
           });
         } catch (error) {
           table.innerHTML =
-            '<tr><td colspan="6">Error loading movies.</td></tr>';
+            '<tr><td colspan="7">Error loading movies.</td></tr>';
           console.error(error);
         }
       }
@@ -184,6 +186,42 @@
       }
 
       loadMovies();
+
+      document
+        .getElementById("addMovieForm")
+        .addEventListener("submit", async function (event) {
+          event.preventDefault();
+
+          const movie = {
+            name: document.getElementById("name").value,
+            genre: document.getElementById("genre").value,
+            runTime: Number(document.getElementById("runTime").value),
+            releaseDate: document.getElementById("releaseDate").value,
+            description: document.getElementById("description").value,
+          };
+
+          try {
+            const response = await fetch("/api/movies", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(movie),
+            });
+
+            if (!response.ok) {
+              throw new Error("Could not add movie");
+            }
+
+            alert("Movie added successfully!");
+
+            document.getElementById("addMovieForm").reset();
+            loadMovies();
+          } catch (error) {
+            alert("Error adding movie. Check the application terminal.");
+            console.error(error);
+          }
+        });
     </script>
   </body>
 </html>
