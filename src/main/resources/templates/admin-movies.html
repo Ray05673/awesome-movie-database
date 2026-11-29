@@ -147,17 +147,19 @@
             });
 
             const actionCell = document.createElement("td");
+            const editButton = document.createElement("button");
+
+            editButton.textContent = "Edit";
+            editButton.onclick = () => editMovie(movie);
+
             const deleteButton = document.createElement("button");
 
             deleteButton.textContent = "Delete";
             deleteButton.className = "delete-button";
-
             deleteButton.onclick = () => deleteMovie(movie.id);
 
+            actionCell.appendChild(editButton);
             actionCell.appendChild(deleteButton);
-            row.appendChild(actionCell);
-
-            table.appendChild(row);
           });
         } catch (error) {
           table.innerHTML =
