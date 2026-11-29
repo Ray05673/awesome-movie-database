@@ -245,6 +245,16 @@
             console.error(error);
           }
         });
+
+      function editMovie(movie) {
+        document.getElementById("name").value = movie.name;
+        document.getElementById("genre").value = movie.genre;
+        document.getElementById("runTime").value = movie.runTime;
+        document.getElementById("releaseDate").value = movie.releaseDate;
+        document.getElementById("description").value = movie.description;
+
+        alert("You can now edit this movie's information.");
+      }
     </script>
   </body>
 </html>
