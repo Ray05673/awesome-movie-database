@@ -160,6 +160,9 @@
 
             actionCell.appendChild(editButton);
             actionCell.appendChild(deleteButton);
+
+            row.appendChild(actionCell);
+            table.appendChild(row);
           });
         } catch (error) {
           table.innerHTML =
