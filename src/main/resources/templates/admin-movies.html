@@ -171,19 +171,29 @@
           return;
         }
 
+        const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+        const csrfHeader = document.querySelector(
+          'meta[name="_csrf_header"]',
+        ).content;
+
         try {
           const response = await fetch("/api/movies/" + id, {
             method: "DELETE",
+            headers: {
+              [csrfHeader]: csrfToken,
+            },
           });
 
           if (!response.ok) {
-            throw new Error("Could not delete movie");
+            throw new Error(
+              "Could not delete movie. Status: " + response.status,
+            );
           }
 
           alert("Movie deleted successfully!");
           loadMovies();
         } catch (error) {
-          alert("Could not delete movie.");
+          alert(error.message);
           console.error(error);
         }
       }
