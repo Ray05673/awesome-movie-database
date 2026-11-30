@@ -38,4 +38,9 @@ public class AdminControl {
     public String manageMovies() {
         return "admin-movies";
     }
+
+    @GetMapping("/users")
+    public String manageUsers() {
+        return "admin-users";
+    }
 }
