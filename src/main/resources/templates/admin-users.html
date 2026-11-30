@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage Users</title>
+
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #141414;
+        color: white;
+        margin: 0;
+        padding: 30px;
+      }
+
+      h1 {
+        color: #e50914;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 25px;
+        background: #222;
+      }
+
+      th,
+      td {
+        padding: 14px;
+        border-bottom: 1px solid #444;
+        text-align: left;
+      }
+
+      th {
+        background: #333;
+      }
+
+      button {
+        padding: 8px 14px;
+        cursor: pointer;
+        border: none;
+        border-radius: 4px;
+        background: #e50914;
+        color: white;
+      }
+
+      a {
+        color: white;
+      }
+    </style>
+  </head>
+
+  <body>
+    <a href="/admin/dashboard">← Back to Dashboard</a>
+
+    <h1>Manage Users</h1>
+    <p>View and manage registered accounts.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody id="userTable">
+        <tr>
+          <td colspan="5">Loading users...</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <script>
+      async function loadUsers() {
+        const table = document.getElementById("userTable");
+
+        try {
+          const response = await fetch("/api/users");
+
+          if (!response.ok) {
+            throw new Error("Could not load users");
+          }
+
+          const users = await response.json();
+          table.innerHTML = "";
+
+          if (users.length === 0) {
+            table.innerHTML = '<tr><td colspan="5">No users found.</td></tr>';
+            return;
+          }
+
+          users.forEach((user) => {
+            const row = document.createElement("tr");
+
+            [user.id, user.userName, user.email, user.role].forEach((value) => {
+              const cell = document.createElement("td");
+              cell.textContent = value ?? "";
+              row.appendChild(cell);
+            });
+
+            const actionCell = document.createElement("td");
+
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+            deleteButton.onclick = () => deleteUser(user.id);
+
+            actionCell.appendChild(deleteButton);
+            row.appendChild(actionCell);
+            table.appendChild(row);
+          });
+        } catch (error) {
+          table.innerHTML =
+            '<tr><td colspan="5">Error loading users.</td></tr>';
+          console.error(error);
+        }
+      }
+
+      loadUsers();
+    </script>
+  </body>
+</html>
