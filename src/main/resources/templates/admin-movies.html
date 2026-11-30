@@ -110,6 +110,7 @@
     </table>
 
     <script>
+      let editingMovieID = null;
       async function loadMovies() {
         const table = document.getElementById("movieTable");
 
@@ -247,13 +248,17 @@
         });
 
       function editMovie(movie) {
+        editingMovieId = movie.id;
+
         document.getElementById("name").value = movie.name;
         document.getElementById("genre").value = movie.genre;
         document.getElementById("runTime").value = movie.runTime;
         document.getElementById("releaseDate").value = movie.releaseDate;
         document.getElementById("description").value = movie.description;
 
-        alert("You can now edit this movie's information.");
+        document.querySelector(
+          "#addMovieForm button[type='submit']",
+        ).textContent = "Save Changes";
       }
     </script>
   </body>
