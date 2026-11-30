@@ -2,6 +2,7 @@ package com.awesome.moviedatabase;
 
 import jakarta.persistence.*;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
 @Table(name = "User", schema = "AwesomeMovieDatabase")
@@ -15,6 +16,7 @@ public class User {
     @Column(name = "userName")
     private String userName;
 
+    @JsonIgnore
     @Column(name = "password")
     private String password;
 
