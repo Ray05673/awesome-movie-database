@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="_csrf" th:content="${_csrf.token}" />
+    <meta name="_csrf_header" th:content="${_csrf.headerName}" />
     <title>Create Account | Awesome Movie Database</title>
 
     <style>
@@ -136,5 +138,50 @@
         <a href="/login">Log In</a>
       </p>
     </div>
+
+    <script>
+      const registerForm = document.getElementById("registerForm");
+
+      registerForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const user = {
+          userName: document.getElementById("userName").value,
+          email: document.getElementById("email").value,
+          password: document.getElementById("password").value,
+          confirmPassword: document.getElementById("confirmPassword").value,
+        };
+
+        const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+        const csrfHeader = document.querySelector(
+          'meta[name="_csrf_header"]',
+        ).content;
+
+        try {
+          const response = await fetch("/api/register", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              [csrfHeader]: csrfToken,
+            },
+            body: JSON.stringify(user),
+          });
+
+          const message = await response.text();
+
+          if (!response.ok) {
+            throw new Error(message);
+          }
+
+          alert("Account created successfully! You can now log in.");
+
+          registerForm.reset();
+          window.location.href = "/login";
+        } catch (error) {
+          alert(error.message);
+          console.error(error);
+        }
+      });
+    </script>
   </body>
 </html>
