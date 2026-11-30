@@ -219,30 +219,52 @@
             description: document.getElementById("description").value,
           };
 
+          const csrfToken =
+            document.querySelector('meta[name="_csrf"]').content;
+          const csrfHeader = document.querySelector(
+            'meta[name="_csrf_header"]',
+          ).content;
+
+          const url =
+            editingMovieId === null
+              ? "/api/movies"
+              : "/api/movies/" + editingMovieId;
+
+          const method = editingMovieId === null ? "POST" : "PUT";
+
           try {
-            const response = await fetch("/api/movies", {
-              method: "POST",
+            const response = await fetch(url, {
+              method: method,
               headers: {
                 "Content-Type": "application/json",
-                [document
-                  .querySelector('meta[name="_csrf_header"]')
-                  .getAttribute("content")]: document
-                  .querySelector('meta[name="_csrf"]')
-                  .getAttribute("content"),
+                [csrfHeader]: csrfToken,
               },
               body: JSON.stringify(movie),
             });
 
             if (!response.ok) {
-              throw new Error("Could not add movie");
+              throw new Error(
+                "Could not save movie. Status: " + response.status,
+              );
             }
 
-            alert("Movie added successfully!");
+            alert(
+              editingMovieId === null
+                ? "Movie added successfully!"
+                : "Movie updated successfully!",
+            );
+
+            editingMovieId = null;
 
             document.getElementById("addMovieForm").reset();
+
+            document.querySelector(
+              "#addMovieForm button[type='submit']",
+            ).textContent = "Add Movie";
+
             loadMovies();
           } catch (error) {
-            alert("Error adding movie. Check the application terminal.");
+            alert(error.message);
             console.error(error);
           }
         });
