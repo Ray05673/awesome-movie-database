@@ -26,9 +26,9 @@ public class SecurityConfig {
                         .permitAll()
                         .anyRequest().authenticated())
                 .formLogin(form -> form
+                        .loginPage("/login")
                         .defaultSuccessUrl("/", true)
-                        .permitAll())
-                .logout(logout -> logout.permitAll());
+                        .permitAll());
 
         return http.build();
     }
