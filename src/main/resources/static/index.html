@@ -74,10 +74,14 @@
       <a href="#">People</a>
       <a href="#">Lists</a>
       <a href="#">Discussions</a>
-      <a href="/login">Login</a>
-      <a href="/register">Register</a>
-      <button onclick="logoutUser()">Logout</button>
-    </nav>
+      <div id="accountNavigation">
+    <a href="/login" id="loginLink">Login</a>
+    <a href="/register" id="registerLink">Register</a>
+
+    <button id="logoutButton" onclick="logoutUser()" hidden>
+        Logout
+    </button>
+</div>
 
     <main>
       <h2>Welcome!</h2>
