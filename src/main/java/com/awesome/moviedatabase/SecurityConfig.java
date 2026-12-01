@@ -21,7 +21,7 @@ public class SecurityConfig {
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/users/**").hasRole("ADMIN")
                         .requestMatchers("/", "/index.html", "/register",
-                                "/login", "/api/register", "/css/**", "/js/**",
+                                "/login", "/api/register", "/api/csrf", "/css/**", "/js/**",
                                 "/images/**", "/api/movies/**")
 
                         .permitAll()
