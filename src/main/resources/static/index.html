@@ -75,13 +75,12 @@
       <a href="#">Lists</a>
       <a href="#">Discussions</a>
       <div id="accountNavigation">
-    <a href="/login" id="loginLink">Login</a>
-    <a href="/register" id="registerLink">Register</a>
+        <a href="/login" id="loginLink">Login</a>
+        <a href="/register" id="registerLink">Register</a>
 
-    <button id="logoutButton" onclick="logoutUser()" hidden>
-        Logout
-    </button>
-    </div>
+        <button id="logoutButton" onclick="logoutUser()" hidden>Logout</button>
+      </div>
+    </nav>
 
     <main>
       <h2>Welcome!</h2>
@@ -277,23 +276,22 @@
           console.error(error);
           alert("Something went wrong while logging out.");
         }
-
-        async function checkLoginStatus() {
-    try {
-        const response = await fetch("/api/auth/status");
-        const loggedIn = await response.json();
-
-        document.getElementById("loginLink").hidden = loggedIn;
-        document.getElementById("registerLink").hidden = loggedIn;
-        document.getElementById("logoutButton").hidden = !loggedIn;
-
-    } catch (error) {
-        console.error("Could not check login status:", error);
-    }
-}
-
-checkLoginStatus();
       }
+
+      async function checkLoginStatus() {
+        try {
+          const response = await fetch("/api/auth/status");
+          const loggedIn = await response.json();
+
+          document.getElementById("loginLink").hidden = loggedIn;
+          document.getElementById("registerLink").hidden = loggedIn;
+          document.getElementById("logoutButton").hidden = !loggedIn;
+        } catch (error) {
+          console.error("Could not check login status:", error);
+        }
+      }
+
+      checkLoginStatus();
     </script>
   </body>
 </html>
