@@ -1,176 +1,166 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Awesome Movie Database</title>
 
     <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f4;
-            color: #222;
-        }
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f4;
+        color: #222;
+      }
 
-        header {
-            background-color: #172554;
-            color: white;
-            padding: 25px;
-            text-align: center;
-        }
+      header {
+        background-color: #172554;
+        color: white;
+        padding: 25px;
+        text-align: center;
+      }
 
-        nav {
-            background-color: #1e3a8a;
-            padding: 15px;
-            text-align: center;
-        }
+      nav {
+        background-color: #1e3a8a;
+        padding: 15px;
+        text-align: center;
+      }
 
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin: 15px;
-        }
+      nav a {
+        color: white;
+        text-decoration: none;
+        margin: 15px;
+      }
 
-        main {
-            padding: 30px;
-            text-align: center;
-        }
+      main {
+        padding: 30px;
+        text-align: center;
+      }
 
-        input {
-            padding: 12px;
-            width: 60%;
-            max-width: 400px;
-        }
+      input {
+        padding: 12px;
+        width: 60%;
+        max-width: 400px;
+      }
 
-        button {
-            padding: 12px 20px;
-            background-color: #1e3a8a;
-            color: white;
-            border: none;
-            cursor: pointer;
-        }
+      button {
+        padding: 12px 20px;
+        background-color: #1e3a8a;
+        color: white;
+        border: none;
+        cursor: pointer;
+      }
 
-        .movie-card {
-            display: inline-block;
-            background: white;
-            padding: 20px;
-            margin: 15px;
-            width: 180px;
-            border-radius: 8px;
-        }
+      .movie-card {
+        display: inline-block;
+        background: white;
+        padding: 20px;
+        margin: 15px;
+        width: 180px;
+        border-radius: 8px;
+      }
     </style>
-</head>
+  </head>
 
-<body>
-    <section id="addMovieSection">
-    <h2>Add a Movie</h2>
+  <body>
+    <header>
+      <h1>Awesome Movie Database</h1>
+      <p>Discover and explore your favorite movies</p>
+    </header>
 
-    <input type="text" id="movieName" placeholder="Movie name">
+    <nav>
+      <a href="#">Home</a>
+      <a href="#">Movies</a>
+      <a href="#">People</a>
+      <a href="#">Lists</a>
+      <a href="#">Discussions</a>
+    </nav>
 
-    <input type="text" id="movieGenre" placeholder="Genre">
+    <main>
+      <h2>Welcome!</h2>
+      <p>Search for movies and explore our database.</p>
 
-    <input type="number" id="movieRuntime" placeholder="Runtime (minutes)">
+      <input type="text" id="movieSearch" placeholder="Search for a movie..." />
+      <button onclick="searchMovies()">Search</button>
+      <div id="searchResults"></div>
 
-    <input type="date" id="movieReleaseDate">
+      <h2>Featured Movies</h2>
 
-    <textarea id="movieDescription" placeholder="Movie description"></textarea>
-
-    <button onclick="addMovie()">Add Movie</button>
-
-    <p id="addMovieMessage"></p>
-</section>
-
-<header>
-    <h1>Awesome Movie Database</h1>
-    <p>Discover and explore your favorite movies</p>
-</header>
-
-<nav>
-    <a href="#">Home</a>
-    <a href="#">Movies</a>
-    <a href="#">People</a>
-    <a href="#">Lists</a>
-    <a href="#">Discussions</a>
-</nav>
-
-<main>
-    <h2>Welcome!</h2>
-    <p>Search for movies and explore our database.</p>
-
-    <input type="text" id="movieSearch" placeholder="Search for a movie...">
-<button onclick="searchMovies()">Search</button>
-<div id="searchResults"></div>
-
-    <h2>Featured Movies</h2>
-
-    <div class="movie-card">
+      <div class="movie-card">
         <h3>Inception</h3>
         <p>Science Fiction</p>
         <p>2010</p>
-    </div>
+      </div>
 
-    <div class="movie-card">
+      <div class="movie-card">
         <h3>Interstellar</h3>
         <p>Science Fiction</p>
         <p>2014</p>
-    </div>
+      </div>
 
-    <div class="movie-card">
+      <div class="movie-card">
         <h3>The Dark Knight</h3>
         <p>Action</p>
         <p>2008</p>
-    </div>
-</main>
-<script>
-async function searchMovies() {
-    const name = document.getElementById("movieSearch").value;
-    const results = document.getElementById("searchResults");
+      </div>
+    </main>
+    <script>
+      async function searchMovies() {
+        const name = document.getElementById("movieSearch").value;
+        const results = document.getElementById("searchResults");
 
-    results.innerHTML = "Searching...";
+        results.innerHTML = "Searching...";
 
-    try {
-        const response = await fetch(`/api/movies/search?name=${encodeURIComponent(name)}`);
-        const movies = await response.json();
+        try {
+          const response = await fetch(
+            `/api/movies/search?name=${encodeURIComponent(name)}`,
+          );
+          const movies = await response.json();
 
-        if (movies.length === 0) {
+          if (movies.length === 0) {
             results.innerHTML = "No movies found.";
             return;
-        }
+          }
 
-        results.innerHTML = movies.map(movie => `
+          results.innerHTML = movies
+            .map(
+              (movie) => `
             <div class="movie-card">
                 <h3>${movie.m_Name}</h3>
                 <p>Genre: ${movie.genre}</p>
                 <p>Runtime: ${movie.runTime} minutes</p>
                 <p>Release Date: ${movie.releaseDate}</p>
             </div>
-        `).join("");
+        `,
+            )
+            .join("");
+        } catch (error) {
+          results.innerHTML = "Error searching movies.";
+          console.error(error);
+        }
+      }
+    </script>
+    <script>
+      async function searchMovies() {
+        const name = document.getElementById("movieSearch").value;
+        const results = document.getElementById("searchResults");
 
-    } catch (error) {
-        results.innerHTML = "Error searching movies.";
-        console.error(error);
-    }
-}
-</script>
-<script>
-async function searchMovies() {
-    const name = document.getElementById("movieSearch").value;
-    const results = document.getElementById("searchResults");
+        results.innerHTML = "Searching...";
 
-    results.innerHTML = "Searching...";
+        try {
+          const response = await fetch(
+            `/api/movies/search?name=${encodeURIComponent(name)}`,
+          );
+          const movies = await response.json();
 
-    try {
-        const response = await fetch(`/api/movies/search?name=${encodeURIComponent(name)}`);
-        const movies = await response.json();
-
-        if (movies.length === 0) {
+          if (movies.length === 0) {
             results.innerHTML = "No movies found.";
             return;
-        }
+          }
 
-        results.innerHTML = movies.map(movie => `
+          results.innerHTML = movies
+            .map(
+              (movie) => `
             <div class="movie-card">
                 <h3>${movie.name}</h3>
                 <p>Genre: ${movie.genre}</p>
@@ -178,29 +168,35 @@ async function searchMovies() {
                 <p>Release Date: ${movie.releaseDate}</p>
                 <p>${movie.description || ""}</p>
             </div>
-        `).join("");
-    } catch (error) {
-        results.innerHTML = "Error searching movies.";
-    }
-}
-</script>
-<script>
-async function searchMovies() {
-    const name = document.getElementById("movieSearch").value;
-    const results = document.getElementById("searchResults");
+        `,
+            )
+            .join("");
+        } catch (error) {
+          results.innerHTML = "Error searching movies.";
+        }
+      }
+    </script>
+    <script>
+      async function searchMovies() {
+        const name = document.getElementById("movieSearch").value;
+        const results = document.getElementById("searchResults");
 
-    results.innerHTML = "Searching...";
+        results.innerHTML = "Searching...";
 
-    try {
-        const response = await fetch(`/api/movies/search?name=${encodeURIComponent(name)}`);
-        const movies = await response.json();
+        try {
+          const response = await fetch(
+            `/api/movies/search?name=${encodeURIComponent(name)}`,
+          );
+          const movies = await response.json();
 
-        if (movies.length === 0) {
+          if (movies.length === 0) {
             results.innerHTML = "No movies found.";
             return;
-        }
+          }
 
-        results.innerHTML = movies.map(movie => `
+          results.innerHTML = movies
+            .map(
+              (movie) => `
             <div class="movie-card">
                 <h3>${movie.name}</h3>
                 <p>Genre: ${movie.genre}</p>
@@ -208,48 +204,49 @@ async function searchMovies() {
                 <p>Release Date: ${movie.releaseDate}</p>
                 <p>${movie.description || ""}</p>
             </div>
-        `).join("");
-    } catch (error) {
-        results.innerHTML = "Error searching movies.";
-    }
-}
-async function addMovie() {
-    const movie = {
-        name: document.getElementById("movieName").value,
-        genre: document.getElementById("movieGenre").value,
-        runTime: parseInt(document.getElementById("movieRuntime").value),
-        releaseDate: document.getElementById("movieReleaseDate").value,
-        description: document.getElementById("movieDescription").value
-    };
+        `,
+            )
+            .join("");
+        } catch (error) {
+          results.innerHTML = "Error searching movies.";
+        }
+      }
+      async function addMovie() {
+        const movie = {
+          name: document.getElementById("movieName").value,
+          genre: document.getElementById("movieGenre").value,
+          runTime: parseInt(document.getElementById("movieRuntime").value),
+          releaseDate: document.getElementById("movieReleaseDate").value,
+          description: document.getElementById("movieDescription").value,
+        };
 
-    try {
-        const response = await fetch("/api/movies", {
+        try {
+          const response = await fetch("/api/movies", {
             method: "POST",
             headers: {
-                "Content-Type": "application/json"
+              "Content-Type": "application/json",
             },
-            body: JSON.stringify(movie)
-        });
+            body: JSON.stringify(movie),
+          });
 
-        if (response.ok) {
+          if (response.ok) {
             document.getElementById("addMovieMessage").textContent =
-                "Movie added successfully!";
+              "Movie added successfully!";
 
             document.getElementById("movieName").value = "";
             document.getElementById("movieGenre").value = "";
             document.getElementById("movieRuntime").value = "";
             document.getElementById("movieReleaseDate").value = "";
             document.getElementById("movieDescription").value = "";
-        } else {
+          } else {
             document.getElementById("addMovieMessage").textContent =
-                "Error adding movie.";
-        }
-
-    } catch (error) {
-        document.getElementById("addMovieMessage").textContent =
+              "Error adding movie.";
+          }
+        } catch (error) {
+          document.getElementById("addMovieMessage").textContent =
             "Could not connect to the server.";
-    }
-}
-</script>
-</body>
+        }
+      }
+    </script>
+  </body>
 </html>
