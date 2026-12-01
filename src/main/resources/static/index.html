@@ -74,6 +74,9 @@
       <a href="#">People</a>
       <a href="#">Lists</a>
       <a href="#">Discussions</a>
+      <a href="/login">Login</a>
+      <a href="/register">Register</a>
+      <button onclick="logoutUser()">Logout</button>
     </nav>
 
     <main>
@@ -245,6 +248,30 @@
         } catch (error) {
           document.getElementById("addMovieMessage").textContent =
             "Could not connect to the server.";
+        }
+      }
+    </script>
+    <script>
+      async function logoutUser() {
+        try {
+          const csrfResponse = await fetch("/api/csrf");
+          const csrf = await csrfResponse.json();
+
+          const response = await fetch("/logout", {
+            method: "POST",
+            headers: {
+              [csrf.headerName]: csrf.token,
+            },
+          });
+
+          if (response.ok || response.redirected) {
+            window.location.href = "/login";
+          } else {
+            alert("Logout failed. Please try again.");
+          }
+        } catch (error) {
+          console.error(error);
+          alert("Something went wrong while logging out.");
         }
       }
     </script>
