@@ -196,7 +196,15 @@
                 <p>Runtime: ${movie.runTime} minutes</p>
                 <p>Release Date: ${movie.releaseDate}</p>
                 <p>${movie.description || ""}</p>
-            </div>
+
+<a href="/movie-details?id=${movie.id}"
+   style="display:inline-block; margin-top:10px; padding:10px 16px;
+   background:#2563eb; color:white; text-decoration:none;
+   border-radius:6px;">
+   View Details
+</a>
+
+</div>
         `,
             )
             .join("");
