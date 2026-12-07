@@ -1,8 +1,6 @@
 
 package com.awesome.moviedatabase;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -17,52 +15,51 @@ import java.nio.charset.StandardCharsets;
 @Service
 public class TmdbService {
 
-    @Value("${tmdb.api.base-url}")
-    private String baseUrl;
+        @Value("${tmdb.api.base-url}")
+        private String baseUrl;
 
-    @Value("${tmdb.api.key}")
-    private String apiKey;
+        @Value("${tmdb.api.key}")
+        private String apiKey;
 
-    private final HttpClient client = HttpClient.newHttpClient();
-    private final ObjectMapper objectMapper = new ObjectMapper();
+        private final HttpClient client = HttpClient.newHttpClient();
 
-    public JsonNode getPopularMovies()
-            throws IOException, InterruptedException {
+        public String getPopularMovies()
+                        throws IOException, InterruptedException {
 
-        return sendRequest("/movie/popular?language=en-US&page=1");
-    }
-
-    public JsonNode searchMovies(String query)
-            throws IOException, InterruptedException {
-
-        String encodedQuery = URLEncoder.encode(
-                query, StandardCharsets.UTF_8);
-
-        return sendRequest(
-                "/search/movie?query=" + encodedQuery
-                        + "&include_adult=false&language=en-US&page=1");
-    }
-
-    private JsonNode sendRequest(String endpoint)
-            throws IOException, InterruptedException {
-
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(baseUrl + endpoint))
-                .header("Authorization", "Bearer " + apiKey)
-                .header("accept", "application/json")
-                .GET()
-                .build();
-
-        HttpResponse<String> response = client.send(
-                request,
-                HttpResponse.BodyHandlers.ofString());
-
-        if (response.statusCode() != 200) {
-            throw new IllegalStateException(
-                    "TMDB request failed. Status: "
-                            + response.statusCode());
+                return sendRequest("/movie/popular?language=en-US&page=1");
         }
 
-        return objectMapper.readTree(response.body());
-    }
+        public String searchMovies(String query)
+                        throws IOException, InterruptedException {
+
+                String encodedQuery = URLEncoder.encode(
+                                query, StandardCharsets.UTF_8);
+
+                return sendRequest(
+                                "/search/movie?query=" + encodedQuery
+                                                + "&include_adult=false&language=en-US&page=1");
+        }
+
+        private String sendRequest(String endpoint)
+                        throws IOException, InterruptedException {
+
+                HttpRequest request = HttpRequest.newBuilder()
+                                .uri(URI.create(baseUrl + endpoint))
+                                .header("Authorization", "Bearer " + apiKey)
+                                .header("accept", "application/json")
+                                .GET()
+                                .build();
+
+                HttpResponse<String> response = client.send(
+                                request,
+                                HttpResponse.BodyHandlers.ofString());
+
+                if (response.statusCode() != 200) {
+                        throw new IllegalStateException(
+                                        "TMDB request failed. Status: "
+                                                        + response.statusCode());
+                }
+
+                return response.body();
+        }
 }
