@@ -1,11 +1,11 @@
 
 package com.awesome.moviedatabase;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.MediaType;
 
 import java.io.IOException;
 
@@ -19,15 +19,15 @@ public class TmdbController {
         this.tmdbService = tmdbService;
     }
 
-    @GetMapping("/popular")
-    public JsonNode getPopularMovies()
+    @GetMapping(value = "/popular", produces = MediaType.APPLICATION_JSON_VALUE)
+    public String getPopularMovies()
             throws IOException, InterruptedException {
 
         return tmdbService.getPopularMovies();
     }
 
-    @GetMapping("/search")
-    public JsonNode searchMovies(@RequestParam String query)
+    @GetMapping(value = "/search", produces = MediaType.APPLICATION_JSON_VALUE)
+    public String searchMovies(@RequestParam String query)
             throws IOException, InterruptedException {
 
         return tmdbService.searchMovies(query);
