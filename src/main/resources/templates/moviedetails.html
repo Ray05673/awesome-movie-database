@@ -205,7 +205,8 @@
             rating.textContent = "★".repeat(review.rating);
 
             const username = document.createElement("p");
-            username.textContent = "User: " + (review.username || "Movie fan");
+            username.textContent =
+              "User: " + (review.user?.userName || "Movie fan");
 
             const reviewText = document.createElement("p");
             reviewText.textContent = review.reviewText || "";
