@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Movie Details | Awesome Movie Database</title>
+
+    <style>
+      body {
+        margin: 0;
+        padding: 30px;
+        background: #141414;
+        color: white;
+        font-family: Arial, sans-serif;
+      }
+
+      .container {
+        max-width: 900px;
+        margin: auto;
+      }
+
+      .back-link {
+        color: #60a5fa;
+        text-decoration: none;
+      }
+
+      .movie-info {
+        margin-top: 30px;
+        padding: 25px;
+        background: #222;
+        border-radius: 10px;
+      }
+
+      .movie-info h1 {
+        margin-top: 0;
+      }
+
+      .review-section {
+        margin-top: 35px;
+      }
+
+      .review-form {
+        background: #222;
+        padding: 25px;
+        border-radius: 10px;
+        margin-bottom: 25px;
+      }
+
+      input,
+      textarea,
+      select {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        margin: 12px 0;
+        padding: 12px;
+        border: none;
+        border-radius: 6px;
+        background: #333;
+        color: white;
+      }
+
+      textarea {
+        min-height: 100px;
+        resize: vertical;
+      }
+
+      button {
+        padding: 12px 20px;
+        border: none;
+        border-radius: 6px;
+        background: #2563eb;
+        color: white;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: #1d4ed8;
+      }
+
+      .review-card {
+        background: #222;
+        padding: 20px;
+        margin-bottom: 15px;
+        border-radius: 8px;
+      }
+
+      .stars {
+        color: #facc15;
+        font-size: 20px;
+      }
+
+      .message {
+        margin-top: 12px;
+        color: #93c5fd;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <a href="/" class="back-link">← Back to Movies</a>
+
+      <div class="movie-info">
+        <h1 id="movieName">Loading movie...</h1>
+        <p id="movieGenre"></p>
+        <p id="movieRuntime"></p>
+        <p id="movieReleaseDate"></p>
+        <p id="movieDescription"></p>
+      </div>
+
+      <section class="review-section">
+        <h2>Write a Review</h2>
+
+        <div class="review-form">
+          <form id="reviewForm">
+            <label for="rating">Your Rating</label>
+            <select id="rating" required>
+              <option value="">Choose a rating</option>
+              <option value="5">★★★★★ - Excellent</option>
+              <option value="4">★★★★ - Very Good</option>
+              <option value="3">★★★ - Good</option>
+              <option value="2">★★ - Fair</option>
+              <option value="1">★ - Poor</option>
+            </select>
+
+            <label for="reviewText">Your Review</label>
+            <textarea
+              id="reviewText"
+              placeholder="What did you think of this movie?"
+              required
+            ></textarea>
+
+            <button type="submit">Submit Review</button>
+            <p id="reviewMessage" class="message"></p>
+          </form>
+        </div>
+
+        <h2>Movie Reviews</h2>
+        <div id="reviewsList">Loading reviews...</div>
+      </section>
+    </div>
+
+    <script>
+      const movieId = new URLSearchParams(window.location.search).get("id");
+
+      async function loadMovie() {
+        if (!movieId) {
+          document.getElementById("movieName").textContent =
+            "No movie selected.";
+          return;
+        }
+
+        try {
+          const response = await fetch(`/api/movies/${movieId}`);
+
+          if (!response.ok) {
+            throw new Error("Movie not found");
+          }
+
+          const movie = await response.json();
+
+          document.getElementById("movieName").textContent = movie.name;
+          document.getElementById("movieGenre").textContent =
+            "Genre: " + movie.genre;
+          document.getElementById("movieRuntime").textContent =
+            "Runtime: " + movie.runTime + " minutes";
+          document.getElementById("movieReleaseDate").textContent =
+            "Release Date: " + movie.releaseDate;
+          document.getElementById("movieDescription").textContent =
+            movie.description || "No description available.";
+        } catch (error) {
+          document.getElementById("movieName").textContent =
+            "Could not load movie.";
+          console.error(error);
+        }
+      }
+
+      async function loadReviews() {
+        if (!movieId) return;
+
+        const reviewsList = document.getElementById("reviewsList");
+
+        try {
+          const response = await fetch(`/api/reviews/movie/${movieId}`);
+
+          if (!response.ok) {
+            throw new Error("Could not load reviews");
+          }
+
+          const reviews = await response.json();
+          reviewsList.innerHTML = "";
+
+          if (reviews.length === 0) {
+            reviewsList.textContent = "No reviews yet. Be the first!";
+            return;
+          }
+
+          reviews.forEach((review) => {
+            const card = document.createElement("div");
+            card.className = "review-card";
+
+            const rating = document.createElement("div");
+            rating.className = "stars";
+            rating.textContent = "★".repeat(review.rating);
+
+            const username = document.createElement("p");
+            username.textContent = "User: " + (review.username || "Movie fan");
+
+            const reviewText = document.createElement("p");
+            reviewText.textContent = review.reviewText || "";
+
+            card.append(rating, username, reviewText);
+            reviewsList.appendChild(card);
+          });
+        } catch (error) {
+          reviewsList.textContent = "Could not load reviews.";
+          console.error(error);
+        }
+      }
+
+      document
+        .getElementById("reviewForm")
+        .addEventListener("submit", async function (event) {
+          event.preventDefault();
+
+          const message = document.getElementById("reviewMessage");
+          message.textContent = "Submitting review...";
+
+          try {
+            const csrfResponse = await fetch("/api/csrf");
+
+            if (!csrfResponse.ok) {
+              throw new Error("Could not get security token.");
+            }
+
+            const csrf = await csrfResponse.json();
+
+            const response = await fetch("/api/reviews", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                [csrf.headerName]: csrf.token,
+              },
+              body: JSON.stringify({
+                movieId: Number(movieId),
+                rating: Number(document.getElementById("rating").value),
+                reviewText: document.getElementById("reviewText").value,
+              }),
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+              throw new Error(result.message || "Could not submit review.");
+            }
+
+            message.textContent = "Your review was submitted!";
+            document.getElementById("reviewForm").reset();
+            await loadReviews();
+          } catch (error) {
+            message.textContent = error.message;
+          }
+        });
+
+      loadMovie();
+      loadReviews();
+    </script>
+  </body>
+</html>
