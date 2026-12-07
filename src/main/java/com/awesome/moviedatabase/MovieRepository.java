@@ -7,4 +7,6 @@ public interface MovieRepository extends JpaRepository<Movie, Integer> {
 
     List<Movie> findByNameContainingIgnoreCase(String name);
 
+    boolean existsByTmdbId(Long tmdbId);
+
 }
