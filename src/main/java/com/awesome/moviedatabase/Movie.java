@@ -28,6 +28,12 @@ public class Movie {
     @Column(name = "M_Description", columnDefinition = "MEDIUMTEXT")
     private String description;
 
+    @Column(name = "tmdb_id", unique = true)
+    private Long tmdbId;
+
+    @Column(name = "poster_path")
+    private String posterPath;
+
     public Movie() {
     }
 
