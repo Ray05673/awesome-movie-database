@@ -131,6 +131,20 @@
 
           movies.forEach((movie) => {
             const row = document.createElement("tr");
+            const posterCell = document.createElement("td");
+            const posterImage = document.createElement("img");
+
+            if (movie.posterPath) {
+              posterImage.src =
+                "https://image.tmdb.org/t/p/w200" + movie.posterPath;
+              posterImage.alt = movie.name + " poster";
+              posterImage.style.width = "70px";
+              posterCell.appendChild(posterImage);
+            } else {
+              posterCell.textContent = "No poster";
+            }
+
+            row.appendChild(posterCell);
 
             const values = [
               movie.id,
