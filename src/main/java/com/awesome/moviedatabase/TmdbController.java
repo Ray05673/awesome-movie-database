@@ -42,4 +42,13 @@ public class TmdbController {
 
         return tmdbService.importMovie(tmdbId);
     }
+
+    @PostMapping("/update-poster/{movieId}")
+    public Movie updateMoviePoster(
+            @PathVariable Integer movieId,
+            @RequestBody Long tmdbId)
+            throws IOException, InterruptedException {
+
+        return tmdbService.updateMoviePoster(movieId, tmdbId);
+    }
 }
