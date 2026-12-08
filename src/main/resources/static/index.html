@@ -155,59 +155,66 @@
           ]);
 
           if (!databaseResponse.ok || !tmdbResponse.ok) {
-            throw new Error("One of the movie searches failed.");
+            throw new Error("Movie search failed.");
           }
 
           const databaseMovies = await databaseResponse.json();
           const tmdbData = await tmdbResponse.json();
           const tmdbMovies = tmdbData.results || [];
 
-          results.innerHTML = `
-            <h2>Your Movie Database</h2>
-            ${
-              databaseMovies.length
-                ? databaseMovies
-                    .map(
-                      (movie) => `
-                    <div class="movie-card">
-                        <h3>${movie.name}</h3>
-                        <p>${movie.genre}</p>
-                        <a href="/movie-details?id=${movie.id}">View Details</a>
-                        <p><strong>Already in your database</strong></p>
-                    </div>
-                `,
-                    )
-                    .join("")
-                : "<p>No matching movies in your database.</p>"
-            }
+          // Get titles already saved in your database
+          const databaseTitles = new Set(
+            databaseMovies.map((movie) => movie.name.toLowerCase().trim()),
+          );
 
-            <h2>More Movies from TMDB</h2>
-            ${
-              tmdbMovies.length
-                ? tmdbMovies
-                    .map(
-                      (movie) => `
-                    <div class="movie-card">
-                        <img
-                            src="${
-                              movie.poster_path
-                                ? "https://image.tmdb.org/t/p/w200" +
-                                  movie.poster_path
-                                : ""
-                            }"
-                            alt="${movie.title}"
-                            style="width:150px;"
-                        >
-                        <h3>${movie.title}</h3>
-                        <p>${movie.release_date || "Unknown release date"}</p>
-                        <p>${movie.overview || "No description available."}</p>
-                        <p><strong>TMDB catalog</strong></p>
-                    </div>
-                `,
-                    )
-                    .join("")
-                : "<p>No additional TMDB results found.</p>"
-            }
+          // Build cards for movies already in your database
+          const databaseCards = databaseMovies.map(
+            (movie) => `
+            <div class="movie-card">
+                ${
+                  movie.posterPath
+                    ? `<img src="https://image.tmdb.org/t/p/w200${movie.posterPath}"
+                         alt="${movie.name}">`
+                    : ""
+                }
+                <h3>${movie.name}</h3>
+                <p>${movie.releaseDate || ""}</p>
+                <a href="/movie-details?id=${movie.id}">View Details</a>
+            </div>
+        `,
+          );
+
+          // Add TMDB movies that are not already in your database
+          const tmdbCards = tmdbMovies
+            .filter(
+              (movie) => !databaseTitles.has(movie.title.toLowerCase().trim()),
+            )
+            .map(
+              (movie) => `
+                <div class="movie-card">
+                    ${
+                      movie.poster_path
+                        ? `<img src="https://image.tmdb.org/t/p/w200${movie.poster_path}"
+                             alt="${movie.title}">`
+                        : ""
+                    }
+                    <h3>${movie.title}</h3>
+                    <p>${movie.release_date || ""}</p>
+                </div>
+            `,
+            );
+
+          const allCards = [...databaseCards, ...tmdbCards];
+
+          if (allCards.length === 0) {
+            results.innerHTML = "No movies found.";
+            return;
+          }
+
+          results.innerHTML = `
+            <div class="movie-grid">
+                ${allCards.join("")}
+            </div>
         `;
         } catch (error) {
           results.innerHTML = "Error searching movies.";
