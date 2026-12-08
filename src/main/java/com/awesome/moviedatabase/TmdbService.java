@@ -85,6 +85,25 @@ public class TmdbService {
                 return movieRepository.save(movie);
         }
 
+        public Movie updateMoviePoster(Integer movieId, Long tmdbId)
+                        throws IOException, InterruptedException {
+
+                Movie movie = movieRepository.findById(movieId)
+                                .orElseThrow(() -> new IllegalArgumentException("Movie not found."));
+
+                JsonNode movieData = getMovieDetails(tmdbId);
+
+                String posterPath = movieData.path("poster_path").asText();
+
+                if (posterPath == null || posterPath.isBlank()) {
+                        throw new IllegalArgumentException("No poster available for this movie.");
+                }
+
+                movie.setPosterPath(posterPath);
+
+                return movieRepository.save(movie);
+        }
+
         private String sendRequest(String endpoint)
                         throws IOException, InterruptedException {
 
