@@ -135,42 +135,7 @@
         <p>2008</p>
       </div>
     </main>
-    <script>
-      async function searchMovies() {
-        const name = document.getElementById("movieSearch").value;
-        const results = document.getElementById("searchResults");
 
-        results.innerHTML = "Searching...";
-
-        try {
-          const response = await fetch(
-            `/api/movies/search?name=${encodeURIComponent(name)}`,
-          );
-          const movies = await response.json();
-
-          if (movies.length === 0) {
-            results.innerHTML = "No movies found.";
-            return;
-          }
-
-          results.innerHTML = movies
-            .map(
-              (movie) => `
-            <div class="movie-card">
-                <h3>${movie.m_Name}</h3>
-                <p>Genre: ${movie.genre}</p>
-                <p>Runtime: ${movie.runTime} minutes</p>
-                <p>Release Date: ${movie.releaseDate}</p>
-            </div>
-        `,
-            )
-            .join("");
-        } catch (error) {
-          results.innerHTML = "Error searching movies.";
-          console.error(error);
-        }
-      }
-    </script>
     <script>
       async function searchMovies() {
         const name = document.getElementById("movieSearch").value;
@@ -216,40 +181,6 @@
       }
     </script>
     <script>
-      async function searchMovies() {
-        const name = document.getElementById("movieSearch").value;
-        const results = document.getElementById("searchResults");
-
-        results.innerHTML = "Searching...";
-
-        try {
-          const response = await fetch(
-            `/api/movies/search?name=${encodeURIComponent(name)}`,
-          );
-          const movies = await response.json();
-
-          if (movies.length === 0) {
-            results.innerHTML = "No movies found.";
-            return;
-          }
-
-          results.innerHTML = movies
-            .map(
-              (movie) => `
-            <div class="movie-card">
-                <h3>${movie.name}</h3>
-                <p>Genre: ${movie.genre}</p>
-                <p>Runtime: ${movie.runTime} minutes</p>
-                <p>Release Date: ${movie.releaseDate}</p>
-                <p>${movie.description || ""}</p>
-            </div>
-        `,
-            )
-            .join("");
-        } catch (error) {
-          results.innerHTML = "Error searching movies.";
-        }
-      }
       async function addMovie() {
         const movie = {
           name: document.getElementById("movieName").value,
@@ -325,6 +256,44 @@
       }
 
       checkLoginStatus();
+    </script>
+
+    <script>
+      async function loadPopularMovies() {
+        const container = document.getElementById("tmdbMovies");
+
+        try {
+          const response = await fetch("/api/tmdb/popular");
+          const data = await response.json();
+
+          container.innerHTML = data.results
+            .map(
+              (movie) => `
+                <div class="movie-card">
+                    <img
+                        src="${
+                          movie.poster_path
+                            ? "https://image.tmdb.org/t/p/w500" +
+                              movie.poster_path
+                            : ""
+                        }"
+                        alt="${movie.title}"
+                        style="width: 100%; border-radius: 8px;"
+                    >
+
+                    <h3>${movie.title}</h3>
+                    <p>${movie.release_date || ""}</p>
+                </div>
+            `,
+            )
+            .join("");
+        } catch (error) {
+          container.innerHTML = "Could not load popular movies.";
+          console.error(error);
+        }
+      }
+
+      loadPopularMovies();
     </script>
   </body>
 </html>
