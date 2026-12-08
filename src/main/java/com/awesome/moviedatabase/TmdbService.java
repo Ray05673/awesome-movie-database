@@ -25,6 +25,8 @@ public class TmdbService {
 
         private final HttpClient client = HttpClient.newHttpClient();
 
+        private final ObjectMapper objectMapper = new ObjectMapper();
+
         public String getPopularMovies()
                         throws IOException, InterruptedException {
 
@@ -42,10 +44,13 @@ public class TmdbService {
                                                 + "&include_adult=false&language=en-US&page=1");
         }
 
-        public String getMovieDetails(Long tmdbId)
+        public JsonNode getMovieDetails(Long tmdbId)
                         throws IOException, InterruptedException {
 
-                return sendRequest("/movie/" + tmdbId + "?language=en-US");
+                String jsonResponse = sendRequest(
+                                "/movie/" + tmdbId + "?language=en-US");
+
+                return objectMapper.readTree(jsonResponse);
         }
 
         private String sendRequest(String endpoint)
