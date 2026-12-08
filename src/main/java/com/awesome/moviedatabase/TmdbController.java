@@ -34,4 +34,11 @@ public class TmdbController {
 
         return tmdbService.searchMovies(query);
     }
+
+    @PostMapping("/import/{tmdbId}")
+    public Movie importMovie(@PathVariable Long tmdbId)
+            throws IOException, InterruptedException {
+
+        return tmdbService.importMovie(tmdbId);
+    }
 }
