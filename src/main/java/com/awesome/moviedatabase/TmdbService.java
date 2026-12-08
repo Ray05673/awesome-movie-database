@@ -3,6 +3,7 @@ package com.awesome.moviedatabase;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.io.IOException;
 import java.net.URI;
@@ -26,6 +27,9 @@ public class TmdbService {
         private final HttpClient client = HttpClient.newHttpClient();
 
         private final ObjectMapper objectMapper = new ObjectMapper();
+
+        @Autowired
+        private MovieRepository movieRepository;
 
         public String getPopularMovies()
                         throws IOException, InterruptedException {
