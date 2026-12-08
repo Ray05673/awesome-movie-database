@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="_csrf" th:content="${_csrf.token}" />
+    <meta name="_csrf_header" th:content="${_csrf.headerName}" />
     <title>Import Movies | Awesome Movie Database</title>
   </head>
 
@@ -51,10 +53,17 @@
       }
 
       async function importMovie(tmdbId) {
+        const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+        const csrfHeader = document.querySelector(
+          'meta[name="_csrf_header"]',
+        ).content;
+
         const response = await fetch(`/api/tmdb/import/${tmdbId}`, {
           method: "POST",
+          headers: {
+            [csrfHeader]: csrfToken,
+          },
         });
-
         if (response.ok) {
           alert("Movie successfully imported!");
         } else {
