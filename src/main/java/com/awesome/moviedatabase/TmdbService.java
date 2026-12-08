@@ -40,6 +40,12 @@ public class TmdbService {
                                                 + "&include_adult=false&language=en-US&page=1");
         }
 
+        public String getMovieDetails(Long tmdbId)
+                        throws IOException, InterruptedException {
+
+                return sendRequest("/movie/" + tmdbId + "?language=en-US");
+        }
+
         private String sendRequest(String endpoint)
                         throws IOException, InterruptedException {
 
