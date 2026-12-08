@@ -14,6 +14,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.time.LocalDate;
 
 @Service
 public class TmdbService {
@@ -55,6 +56,27 @@ public class TmdbService {
                                 "/movie/" + tmdbId + "?language=en-US");
 
                 return objectMapper.readTree(jsonResponse);
+        }
+
+        public Movie importMovie(Long tmdbId)
+                        throws IOException, InterruptedException {
+
+                if (movieRepository.existsByTmdbId(tmdbId)) {
+                        throw new IllegalArgumentException(
+                                        "This movie has already been imported.");
+                }
+
+                JsonNode movieData = getMovieDetails(tmdbId);
+
+                Movie movie = new Movie();
+                movie.setTmdbId(tmdbId);
+                movie.setName(movieData.path("title").asText());
+                movie.setReleaseDate(LocalDate.parse(movieData.path("release_date").asText()));
+                movie.setDescription(movieData.path("overview").asText());
+                movie.setRunTime(movieData.path("runtime").asInt());
+                movie.setPosterPath(movieData.path("poster_path").asText());
+
+                return movieRepository.save(movie);
         }
 
         private String sendRequest(String endpoint)
