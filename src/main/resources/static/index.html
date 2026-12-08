@@ -138,45 +138,80 @@
 
     <script>
       async function searchMovies() {
-        const name = document.getElementById("movieSearch").value;
+        const name = document.getElementById("movieSearch").value.trim();
         const results = document.getElementById("searchResults");
+
+        if (!name) {
+          results.innerHTML = "Please enter a movie title.";
+          return;
+        }
 
         results.innerHTML = "Searching...";
 
         try {
-          const response = await fetch(
-            `/api/movies/search?name=${encodeURIComponent(name)}`,
-          );
-          const movies = await response.json();
+          const [databaseResponse, tmdbResponse] = await Promise.all([
+            fetch(`/api/movies/search?name=${encodeURIComponent(name)}`),
+            fetch(`/api/tmdb/search?query=${encodeURIComponent(name)}`),
+          ]);
 
-          if (movies.length === 0) {
-            results.innerHTML = "No movies found.";
-            return;
+          if (!databaseResponse.ok || !tmdbResponse.ok) {
+            throw new Error("One of the movie searches failed.");
           }
 
-          results.innerHTML = movies
-            .map(
-              (movie) => `
-            <div class="movie-card">
-                <h3>${movie.name}</h3>
-                <p>Genre: ${movie.genre}</p>
-                <p>Runtime: ${movie.runTime} minutes</p>
-                <p>Release Date: ${movie.releaseDate}</p>
-                <p>${movie.description || ""}</p>
+          const databaseMovies = await databaseResponse.json();
+          const tmdbData = await tmdbResponse.json();
+          const tmdbMovies = tmdbData.results || [];
 
-<a href="/movie-details?id=${movie.id}"
-   style="display:inline-block; margin-top:10px; padding:10px 16px;
-   background:#2563eb; color:white; text-decoration:none;
-   border-radius:6px;">
-   View Details
-</a>
+          results.innerHTML = `
+            <h2>Your Movie Database</h2>
+            ${
+              databaseMovies.length
+                ? databaseMovies
+                    .map(
+                      (movie) => `
+                    <div class="movie-card">
+                        <h3>${movie.name}</h3>
+                        <p>${movie.genre}</p>
+                        <a href="/movie-details?id=${movie.id}">View Details</a>
+                        <p><strong>Already in your database</strong></p>
+                    </div>
+                `,
+                    )
+                    .join("")
+                : "<p>No matching movies in your database.</p>"
+            }
 
-</div>
-        `,
-            )
-            .join("");
+            <h2>More Movies from TMDB</h2>
+            ${
+              tmdbMovies.length
+                ? tmdbMovies
+                    .map(
+                      (movie) => `
+                    <div class="movie-card">
+                        <img
+                            src="${
+                              movie.poster_path
+                                ? "https://image.tmdb.org/t/p/w200" +
+                                  movie.poster_path
+                                : ""
+                            }"
+                            alt="${movie.title}"
+                            style="width:150px;"
+                        >
+                        <h3>${movie.title}</h3>
+                        <p>${movie.release_date || "Unknown release date"}</p>
+                        <p>${movie.overview || "No description available."}</p>
+                        <p><strong>TMDB catalog</strong></p>
+                    </div>
+                `,
+                    )
+                    .join("")
+                : "<p>No additional TMDB results found.</p>"
+            }
+        `;
         } catch (error) {
           results.innerHTML = "Error searching movies.";
+          console.error(error);
         }
       }
     </script>
