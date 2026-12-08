@@ -15,6 +15,8 @@ import java.nio.charset.StandardCharsets;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.LocalDate;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 @Service
 public class TmdbService {
@@ -75,6 +77,10 @@ public class TmdbService {
                 movie.setDescription(movieData.path("overview").asText());
                 movie.setRunTime(movieData.path("runtime").asInt());
                 movie.setPosterPath(movieData.path("poster_path").asText());
+                movie.setGenre(
+                                StreamSupport.stream(movieData.path("genres").spliterator(), false)
+                                                .map(genre -> genre.path("name").asText())
+                                                .collect(Collectors.joining(", ")));
 
                 return movieRepository.save(movie);
         }
