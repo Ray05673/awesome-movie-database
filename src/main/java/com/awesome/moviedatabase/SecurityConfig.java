@@ -22,11 +22,12 @@ public class SecurityConfig {
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/users/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/tmdb/import/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/tmdb/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/reviews/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/reviews").authenticated()
                         .requestMatchers("/", "/index.html", "/register",
                                 "/login", "/api/register", "/api/csrf", "/css/**", "/js/**",
-                                "/images/**", "/movie-details", "/api/movies/", "/api/tmdb/**")
+                                "/images/**", "/movie-details", "/api/movies/**")
 
                         .permitAll()
                         .anyRequest().authenticated())
