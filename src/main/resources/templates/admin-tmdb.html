@@ -37,10 +37,15 @@
         data.results.forEach((movie) => {
           resultsContainer.innerHTML += `
         <div>
-            <h3>${movie.title}</h3>
-            <p>${movie.release_date || "Release date unavailable"}</p>
-            <p>${movie.overview || "No description available."}</p>
-        </div>
+       <div>
+    <h3>${movie.title}</h3>
+    <p>${movie.release_date || "Release date unavailable"}</p>
+    <p>${movie.overview || "No description available."}</p>
+
+    <button onclick="importMovie(${movie.id})">
+        Import Movie
+    </button>
+</div>
     `;
         });
       }
