@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Import Movies | Awesome Movie Database</title>
+  </head>
+
+  <body>
+    <h1>Import Movies from TMDB</h1>
+
+    <p>Search for movies and import them into your database.</p>
+
+    <a href="/admin/dashboard">← Back to Dashboard</a>
+    <div>
+      <input type="text" id="movieSearch" placeholder="Search for a movie..." />
+
+      <button onclick="searchMovies()">Search</button>
+    </div>
+
+    <div id="movieResults"></div>
+
+    <script>
+      async function searchMovies() {
+        const query = document.getElementById("movieSearch").value;
+
+        const response = await fetch(
+          `/api/tmdb/search?query=${encodeURIComponent(query)}`,
+        );
+
+        const data = await response.json();
+
+        const resultsContainer = document.getElementById("movieResults");
+
+        resultsContainer.innerHTML = "";
+
+        data.results.forEach((movie) => {
+          resultsContainer.innerHTML += `
+        <div>
+            <h3>${movie.title}</h3>
+            <p>${movie.release_date || "Release date unavailable"}</p>
+            <p>${movie.overview || "No description available."}</p>
+        </div>
+    `;
+        });
+      }
+    </script>
+  </body>
+</html>
