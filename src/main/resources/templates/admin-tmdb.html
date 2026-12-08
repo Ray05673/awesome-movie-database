@@ -49,6 +49,19 @@
     `;
         });
       }
+
+      async function importMovie(tmdbId) {
+        const response = await fetch(`/api/tmdb/import/${tmdbId}`, {
+          method: "POST",
+        });
+
+        if (response.ok) {
+          alert("Movie successfully imported!");
+        } else {
+          const error = await response.text();
+          alert("Import failed: " + error);
+        }
+      }
     </script>
   </body>
 </html>
