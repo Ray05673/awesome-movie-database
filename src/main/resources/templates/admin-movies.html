@@ -237,13 +237,26 @@
 
           const data = await response.json();
 
-          console.log(data.results);
+          const resultsContainer = document.getElementById("posterResults");
+
+          resultsContainer.innerHTML = data.results
+            .map(
+              (result) => `
+            <div style="display: inline-block; margin: 10px; width: 150px;">
+                <img
+                    src="https://image.tmdb.org/t/p/w200${result.poster_path}"
+                    style="width: 100%;"
+                >
+                <p>${result.title}</p>
+            </div>
+        `,
+            )
+            .join("");
         } catch (error) {
           alert(error.message);
           console.error(error);
         }
       }
-
       loadMovies();
 
       document
