@@ -9,6 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PathVariable;
+import com.fasterxml.jackson.databind.JsonNode;
 
 import java.io.IOException;
 
@@ -50,5 +51,11 @@ public class TmdbController {
             throws IOException, InterruptedException {
 
         return tmdbService.updateMoviePoster(movieId, tmdbId);
+    }
+
+    @GetMapping("/movie/{tmdbId}")
+    public JsonNode getMovieDetails(@PathVariable Long tmdbId)
+            throws IOException, InterruptedException {
+        return tmdbService.getMovieDetails(tmdbId);
     }
 }
