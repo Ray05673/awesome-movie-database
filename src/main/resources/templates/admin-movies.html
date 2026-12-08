@@ -260,6 +260,38 @@
           console.error(error);
         }
       }
+
+      async function selectPoster(movieId, tmdbId) {
+        const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+        const csrfHeader = document.querySelector(
+          'meta[name="_csrf_header"]',
+        ).content;
+
+        try {
+          const response = await fetch(`/api/tmdb/update-poster/${movieId}`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              [csrfHeader]: csrfToken,
+            },
+            body: JSON.stringify(tmdbId),
+          });
+
+          if (!response.ok) {
+            throw new Error("Could not update movie poster.");
+          }
+
+          alert("Poster updated successfully!");
+
+          document.getElementById("posterResults").innerHTML = "";
+
+          loadMovies();
+        } catch (error) {
+          alert(error.message);
+          console.error(error);
+        }
+      }
+
       loadMovies();
 
       document
