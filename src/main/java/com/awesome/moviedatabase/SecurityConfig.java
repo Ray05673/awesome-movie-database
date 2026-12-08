@@ -26,11 +26,15 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/tmdb/import/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/tmdb/update-poster/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/tmdb/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/movies", "/api/movies/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/movies/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/movies/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/movies/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/reviews/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/reviews").authenticated()
                         .requestMatchers("/", "/index.html", "/register",
                                 "/login", "/api/register", "/api/csrf", "/css/**", "/js/**",
-                                "/images/**", "/movie-details", "/api/movies/**")
+                                "/images/**", "/movie-details")
 
                         .permitAll()
                         .anyRequest().authenticated())
