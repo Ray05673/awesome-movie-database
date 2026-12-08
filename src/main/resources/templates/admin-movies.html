@@ -175,6 +175,10 @@
             deleteButton.onclick = () => deleteMovie(movie.id);
 
             actionCell.appendChild(editButton);
+            const posterButton = document.createElement("button");
+            posterButton.textContent = "Find Poster";
+            posterButton.onclick = () => findPoster(movie);
+            actionCell.appendChild(posterButton);
             actionCell.appendChild(deleteButton);
 
             row.appendChild(actionCell);
