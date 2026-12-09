@@ -69,5 +69,49 @@
         </div>
       </div>
     </div>
+
+    <script>
+      const urlParams = new URLSearchParams(window.location.search);
+      const tmdbId = urlParams.get("id");
+
+      async function fetchMovieDetails(tmdbId) {
+        try {
+          const response = await fetch(`/movie/${tmdbId}`);
+          if (!response.ok) {
+            throw new Error("Network response was not ok");
+          }
+          const movieDetails = await response.json();
+          return movieDetails;
+        } catch (error) {
+          console.error("Error fetching movie details:", error);
+          return null;
+        }
+      }
+
+      async function displayMovieDetails() {
+        const movieDetails = await fetchMovieDetails(tmdbId);
+        if (movieDetails) {
+          document.getElementById("movieTitle").textContent =
+            movieDetails.title || "N/A";
+          document.getElementById("movieReleaseDate").textContent =
+            "Release Date: " + (movieDetails.release_date || "N/A");
+          document.getElementById("movieRuntime").textContent =
+            "Runtime: " + (movieDetails.runtime || "N/A") + " minutes";
+          document.getElementById("movieGenre").textContent =
+            "Genres: " +
+            (movieDetails.genres
+              ? movieDetails.genres.map((genre) => genre.name).join(", ")
+              : "N/A");
+          document.getElementById("moviePoster").src = movieDetails.poster_path
+            ? `https://image.tmdb.org/t/p/w500${movieDetails.poster_path}`
+            : "";
+        } else {
+          document.getElementById("movieTitle").textContent =
+            "Failed to load movie details.";
+        }
+      }
+
+      displayMovieDetails();
+    </script>
   </body>
 </html>
