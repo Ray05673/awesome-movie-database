@@ -170,20 +170,20 @@
           // Build cards for movies already in your database
           const databaseCards = databaseMovies.map(
             (movie) => `
-            <div class="movie-card">
-                ${
-                  movie.posterPath
-                    ? `<img src="https://image.tmdb.org/t/p/w200${movie.posterPath}"
-                         alt="${movie.name}">`
-                    : ""
-                }
-                <a href="/movie-details?id=${movie.id}"
-                  style="color: inherit; text-decoration: none;">
-                    <h3>${movie.name}</h3>
-                </a>
-                <p>${movie.releaseDate || ""}</p>
-            </div>
-        `,
+    <div class="movie-card">
+      <a href="/movie-details?id=${movie.id}"
+         style="color: inherit; text-decoration: none;">
+        ${
+          movie.posterPath
+            ? `<img src="https://image.tmdb.org/t/p/w200${movie.posterPath}"
+                   alt="${movie.name}">`
+            : ""
+        }
+        <h3>${movie.name}</h3>
+      </a>
+      <p>${movie.releaseDate || ""}</p>
+    </div>
+  `,
           );
 
           // Add TMDB movies that are not already in your database
