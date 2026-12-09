@@ -118,7 +118,7 @@
           to write a review.
         </p>
 
-        <div class="review-form" id="reviewFormContainer"></div>
+        <div class="review-form" id="reviewFormContainer">
           <form id="reviewForm">
             <label for="rating">Your Rating</label>
             <select id="rating" required>
@@ -270,8 +270,29 @@
           }
         });
 
+      async function checkReviewAccess() {
+        try {
+          const response = await fetch("/api/auth/status");
+          const loggedIn = await response.json();
+
+          document.getElementById("reviewFormContainer").style.display =
+            loggedIn ? "block" : "none";
+
+          document.getElementById("reviewHeading").style.display = loggedIn
+            ? "block"
+            : "none";
+
+          document.getElementById("loginMessage").style.display = loggedIn
+            ? "none"
+            : "block";
+        } catch (error) {
+          console.error("Could not check login status:", error);
+        }
+      }
+
       loadMovie();
       loadReviews();
+      checkReviewAccess();
     </script>
   </body>
 </html>
