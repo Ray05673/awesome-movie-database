@@ -12,6 +12,11 @@ public class MoviePage {
         return "movie-details";
     }
 
+    @GetMapping("/tmdb-details")
+    public String tmdbMovieDetails() {
+        return "tmdb-details";
+    }
+
     @GetMapping("/admin/tmdb")
     @PreAuthorize("hasRole('ADMIN')")
     public String tmdbImportPage() {
