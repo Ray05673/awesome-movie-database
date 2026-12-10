@@ -66,6 +66,7 @@
           <p id="movieReleaseDate"></p>
           <p id="movieRuntime"></p>
           <p id="movieGenre"></p>
+          <p id="movieDescription"></p>
         </div>
       </div>
     </div>
@@ -102,6 +103,8 @@
             (movieDetails.genres
               ? movieDetails.genres.map((genre) => genre.name).join(", ")
               : "N/A");
+          document.getElementById("movieDescription").textContent =
+            movieDetails.overview || "No description available.";
           document.getElementById("moviePoster").src = movieDetails.poster_path
             ? `https://image.tmdb.org/t/p/w500${movieDetails.poster_path}`
             : "";
