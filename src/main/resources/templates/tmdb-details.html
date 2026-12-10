@@ -66,6 +66,7 @@
           <p id="movieReleaseDate"></p>
           <p id="movieRuntime"></p>
           <p id="movieGenre"></p>
+          <p id="movieRating"></p>
           <p id="movieDescription"></p>
         </div>
       </div>
@@ -103,6 +104,8 @@
             (movieDetails.genres
               ? movieDetails.genres.map((genre) => genre.name).join(", ")
               : "N/A");
+          document.getElementById("movieRating").textContent =
+            "TMDB Rating: " + (movieDetails.vote_average || "N/A") + "/10";
           document.getElementById("movieDescription").textContent =
             movieDetails.overview || "No description available.";
           document.getElementById("moviePoster").src = movieDetails.poster_path
