@@ -28,7 +28,7 @@ if (-not $kaliIP) {
     exit 1
 }
 
-$env:DB_URL = "jdbc:mariadb://${kaliIP}:3306/AwesomeMovieDatabase"
+$env:DB_URL = "jdbc:mariadb://127.0.0.1:3306/AwesomeMovieDatabase"
 Write-Host "Kali IP: $kaliIP"
 Write-Host "Database URL: $env:DB_URL"
 $env:DB_USERNAME = "movie"
