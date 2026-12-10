@@ -10,6 +10,15 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
+# Load TMDB API key from Windows environment variables
+$env:TMDB_API_KEY = [Environment]::GetEnvironmentVariable("5e504ac6b190e58d319cb11bab93b527", "User")
+
+# Check that the API key loaded
+if (-not $env:TMDB_API_KEY) {
+    Write-Host "TMDB API key is missing!" -ForegroundColor Red
+    exit
+}
+
 Write-Host "Getting Kali Linux IP address..."
 
 $kaliIP = (wsl -d kali-linux hostname -I).Trim().Split(" ")[0]
