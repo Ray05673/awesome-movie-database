@@ -1,15 +1,6 @@
 
 $ErrorActionPreference = "Stop"
 
-Write-Host "Starting MariaDB in Kali Linux..."
-
-wsl -d kali-linux -- sudo service mariadb start
-
-if ($LASTEXITCODE -ne 0) {
-    Write-Host "Could not start MariaDB."
-    exit 1
-}
-
 # Load TMDB API key from Windows environment variables
 $env:TMDB_API_KEY = [Environment]::GetEnvironmentVariable("TMDB_API_KEY", "User")
 
