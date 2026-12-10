@@ -11,7 +11,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 # Load TMDB API key from Windows environment variables
-$env:TMDB_API_KEY = [Environment]::GetEnvironmentVariable("5e504ac6b190e58d319cb11bab93b527", "User")
+$env:TMDB_API_KEY = [Environment]::GetEnvironmentVariable("TMDB_API_KEY", "User")
 
 # Check that the API key loaded
 if (-not $env:TMDB_API_KEY) {
