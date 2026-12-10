@@ -60,6 +60,15 @@ public class TmdbService {
                 return objectMapper.readTree(jsonResponse);
         }
 
+        public String getMovieDetailsJson(Long tmdbId)
+                        throws IOException, InterruptedException {
+
+                String jsonResponse = sendRequest(
+                                "/movie/" + tmdbId + "?language=en-US");
+
+                return jsonResponse;
+        }
+
         public Movie importMovie(Long tmdbId)
                         throws IOException, InterruptedException {
 
