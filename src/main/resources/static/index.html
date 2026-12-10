@@ -190,23 +190,31 @@
           );
 
           // Add TMDB movies that are not already in your database
+
+          // Add TMDB movies that are not already in your database
           const tmdbCards = tmdbMovies
             .filter(
               (movie) => !databaseTitles.has(movie.title.toLowerCase().trim()),
             )
             .map(
               (movie) => `
-                <div class="movie-card">
-                    ${
-                      movie.poster_path
-                        ? `<img src="https://image.tmdb.org/t/p/w200${movie.poster_path}"
-                             alt="${movie.title}">`
-                        : ""
-                    }
-                    <h3>${movie.title}</h3>
-                    <p>${movie.release_date || ""}</p>
-                </div>
-            `,
+      <div class="movie-card">
+        <a href="/tmdb-details?id=${movie.id}"
+           style="color: inherit; text-decoration: none;">
+
+          ${
+            movie.poster_path
+              ? `<img src="https://image.tmdb.org/t/p/w200${movie.poster_path}"
+                   alt="${movie.title}">`
+              : ""
+          }
+
+          <h3>${movie.title}</h3>
+          <p>${movie.release_date || ""}</p>
+
+        </a>
+      </div>
+    `,
             );
 
           const allCards = [...databaseCards, ...tmdbCards];
