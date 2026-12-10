@@ -73,4 +73,14 @@ public class TmdbController {
 
         return "Director not available";
     }
+
+    @GetMapping("/movie/{tmdbId}/cast")
+    public JsonNode getMovieCast(@PathVariable Long tmdbId)
+            throws IOException, InterruptedException {
+
+        JsonNode credits = tmdbService.getMovieCredits(tmdbId);
+        JsonNode cast = credits.path("cast");
+
+        return cast;
+    }
 }
