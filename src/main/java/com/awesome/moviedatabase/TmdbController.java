@@ -54,8 +54,8 @@ public class TmdbController {
     }
 
     @GetMapping("/movie/{tmdbId}")
-    public JsonNode getMovieDetails(@PathVariable Long tmdbId)
+    public String getMovieDetails(@PathVariable Long tmdbId)
             throws IOException, InterruptedException {
-        return tmdbService.getMovieDetails(tmdbId);
+        return tmdbService.getMovieDetailsJson(tmdbId);
     }
 }
