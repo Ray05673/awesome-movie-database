@@ -105,7 +105,11 @@
               ? movieDetails.genres.map((genre) => genre.name).join(", ")
               : "N/A");
           document.getElementById("movieRating").textContent =
-            "TMDB Rating: " + (movieDetails.vote_average || "N/A") + "/10";
+            "TMDB Rating: " +
+            (movieDetails.vote_average != null
+              ? movieDetails.vote_average.toFixed(1)
+              : "N/A") +
+            "/10";
           document.getElementById("movieDescription").textContent =
             movieDetails.overview || "No description available.";
           document.getElementById("moviePoster").src = movieDetails.poster_path
