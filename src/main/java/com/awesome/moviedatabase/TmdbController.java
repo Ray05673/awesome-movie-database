@@ -58,4 +58,19 @@ public class TmdbController {
             throws IOException, InterruptedException {
         return tmdbService.getMovieDetailsJson(tmdbId);
     }
+
+    @GetMapping("/movie/{tmdbId}/director")
+    public String getMovieDirector(@PathVariable Long tmdbId)
+            throws IOException, InterruptedException {
+
+        JsonNode credits = tmdbService.getMovieCredits(tmdbId);
+
+        for (JsonNode person : credits.path("crew")) {
+            if (person.path("job").asText().equals("Director")) {
+                return person.path("name").asText();
+            }
+        }
+
+        return "Director not available";
+    }
 }
