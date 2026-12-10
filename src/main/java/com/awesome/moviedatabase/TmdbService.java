@@ -135,4 +135,13 @@ public class TmdbService {
 
                 return response.body();
         }
+
+        public JsonNode getMovieCredits(Long tmdbId)
+                        throws IOException, InterruptedException {
+
+                String jsonResponse = sendRequest(
+                                "/movie/" + tmdbId + "/credits?language=en-US");
+
+                return objectMapper.readTree(jsonResponse);
+        }
 }
