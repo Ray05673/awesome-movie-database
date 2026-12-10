@@ -75,12 +75,9 @@ public class TmdbController {
     }
 
     @GetMapping("/movie/{tmdbId}/cast")
-    public JsonNode getMovieCast(@PathVariable Long tmdbId)
+    public String getMovieCast(@PathVariable Long tmdbId)
             throws IOException, InterruptedException {
 
-        JsonNode credits = tmdbService.getMovieCredits(tmdbId);
-        JsonNode cast = credits.path("cast");
-
-        return cast;
+        return tmdbService.getMovieCastJson(tmdbId);
     }
 }
