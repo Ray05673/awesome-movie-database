@@ -69,69 +69,87 @@
           <p id="movieRating"></p>
           <p id="movieDescription"></p>
           <p id="movieDirector">Director: Loading...</p>
+          <h2>Popular Cast</h2>
+          <div id="movieCast">Loading cast...</div>
         </div>
       </div>
     </div>
 
     <script>
-      const urlParams = new URLSearchParams(window.location.search);
-      const tmdbId = urlParams.get("id");
+            const urlParams = new URLSearchParams(window.location.search);
+            const tmdbId = urlParams.get("id");
 
-      async function fetchMovieDetails(tmdbId) {
-        try {
-          const response = await fetch(`/api/tmdb/movie/${tmdbId}`);
-          if (!response.ok) {
-            throw new Error("Network response was not ok");
-          }
-          const movieDetails = await response.json();
-          return movieDetails;
-        } catch (error) {
-          console.error("Error fetching movie details:", error);
-          return null;
-        }
-      }
+            async function fetchMovieDetails(tmdbId) {
+              try {
+                const response = await fetch(`/api/tmdb/movie/${tmdbId}`);
+                if (!response.ok) {
+                  throw new Error("Network response was not ok");
+                }
+                const movieDetails = await response.json();
+                return movieDetails;
+              } catch (error) {
+                console.error("Error fetching movie details:", error);
+                return null;
+              }
+            }
 
-      async function displayMovieDetails() {
-        const movieDetails = await fetchMovieDetails(tmdbId);
-        if (movieDetails) {
-          document.getElementById("movieTitle").textContent =
-            movieDetails.title || "N/A";
-          document.getElementById("movieReleaseDate").textContent =
-            "Release Date: " + (movieDetails.release_date || "N/A");
-          document.getElementById("movieRuntime").textContent =
-            "Runtime: " + (movieDetails.runtime || "N/A") + " minutes";
-          document.getElementById("movieGenre").textContent =
-            "Genres: " +
-            (movieDetails.genres
-              ? movieDetails.genres.map((genre) => genre.name).join(", ")
-              : "N/A");
-          document.getElementById("movieRating").textContent =
-            "TMDB Rating: " +
-            (movieDetails.vote_average != null
-              ? movieDetails.vote_average.toFixed(1)
-              : "N/A") +
-            "/10";
-          document.getElementById("movieDescription").textContent =
-            movieDetails.overview || "No description available.";
-          document.getElementById("moviePoster").src = movieDetails.poster_path
-            ? `https://image.tmdb.org/t/p/w500${movieDetails.poster_path}`
-            : "";
-        } else {
-          document.getElementById("movieTitle").textContent =
-            "Failed to load movie details.";
-        }
+            async function displayMovieDetails() {
+              const movieDetails = await fetchMovieDetails(tmdbId);
+              if (movieDetails) {
+                document.getElementById("movieTitle").textContent =
+                  movieDetails.title || "N/A";
+                document.getElementById("movieReleaseDate").textContent =
+                  "Release Date: " + (movieDetails.release_date || "N/A");
+                document.getElementById("movieRuntime").textContent =
+                  "Runtime: " + (movieDetails.runtime || "N/A") + " minutes";
+                document.getElementById("movieGenre").textContent =
+                  "Genres: " +
+                  (movieDetails.genres
+                    ? movieDetails.genres.map((genre) => genre.name).join(", ")
+                    : "N/A");
+                document.getElementById("movieRating").textContent =
+                  "TMDB Rating: " +
+                  (movieDetails.vote_average != null
+                    ? movieDetails.vote_average.toFixed(1)
+                    : "N/A") +
+                  "/10";
+                document.getElementById("movieDescription").textContent =
+                  movieDetails.overview || "No description available.";
+                document.getElementById("moviePoster").src = movieDetails.poster_path
+                  ? `https://image.tmdb.org/t/p/w500${movieDetails.poster_path}`
+                  : "";
+              } else {
+                document.getElementById("movieTitle").textContent =
+                  "Failed to load movie details.";
+              }
 
-        const directorResponse = await fetch(
-          `/api/tmdb/movie/${tmdbId}/director`,
-        );
+              const directorResponse = await fetch(
+                `/api/tmdb/movie/${tmdbId}/director`,
+              );
 
-        const directorName = await directorResponse.text();
+              const directorName = await directorResponse.text();
 
-        document.getElementById("movieDirector").textContent =
-          "Director: " + directorName;
-      }
+              document.getElementById("movieDirector").textContent =
+                "Director: " + directorName;
+            }
 
-      displayMovieDetails();
+            const castResponse = await fetch(
+          `/api/tmdb/movie/${tmdbId}/cast`
+      );
+
+      const castMembers = await castResponse.json();
+
+      const popularCast = castMembers.slice(0, 5);
+
+      document.getElementById("movieCast").innerHTML = popularCast
+          .map(
+              (actor) => `
+                  <p>${actor.name} as ${actor.character}</p>
+              `,
+          )
+          .join("");
+
+            displayMovieDetails();
     </script>
   </body>
 </html>
