@@ -144,4 +144,14 @@ public class TmdbService {
 
                 return objectMapper.readTree(jsonResponse);
         }
+
+        public String getMovieCastJson(Long tmdbId)
+                        throws IOException, InterruptedException {
+
+                JsonNode credits = getMovieCredits(tmdbId);
+
+                JsonNode cast = credits.path("cast");
+
+                return objectMapper.writeValueAsString(cast);
+        }
 }
