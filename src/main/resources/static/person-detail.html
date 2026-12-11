@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Person Details | Awesome Movie Database</title>
+
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f4f4f4;
+        color: #222;
+        margin: 0;
+        padding: 30px;
+      }
+
+      h1,
+      h2 {
+        color: #1e3a8a;
+      }
+
+      .person-section,
+      .movies-section {
+        background: white;
+        padding: 25px;
+        margin-top: 20px;
+        border-radius: 8px;
+      }
+
+      .movie {
+        padding: 12px;
+        border-bottom: 1px solid #ddd;
+      }
+
+      a {
+        color: #1e3a8a;
+      }
+    </style>
+  </head>
+
+  <body>
+    <a href="/people.html">← Back to People</a>
+
+    <div class="person-section">
+      <h1 id="personName">Loading person...</h1>
+
+      <p><strong>Gender:</strong> <span id="gender"></span></p>
+      <p><strong>Birth Date:</strong> <span id="birthDate"></span></p>
+      <p><strong>Birthplace:</strong> <span id="birthPlace"></span></p>
+
+      <h2>Biography</h2>
+      <p id="biography"></p>
+    </div>
+
+    <div class="movies-section">
+      <h2>Movies</h2>
+      <div id="movieList">Loading movies...</div>
+    </div>
+
+    <script>
+      async function loadPersonDetails() {
+        const parameters = new URLSearchParams(window.location.search);
+        const personId = parameters.get("id");
+
+        if (!personId) {
+          document.getElementById("personName").textContent =
+            "Person not found.";
+          return;
+        }
+
+        try {
+          const personResponse = await fetch("/api/people/" + personId);
+
+          if (!personResponse.ok) {
+            throw new Error("Could not load person.");
+          }
+
+          const person = await personResponse.json();
+
+          document.getElementById("personName").textContent = person.name;
+          document.getElementById("gender").textContent =
+            person.gender || "Not listed";
+          document.getElementById("birthDate").textContent =
+            person.birthDate || "Not listed";
+          document.getElementById("birthPlace").textContent =
+            person.birthPlace || "Not listed";
+          document.getElementById("biography").textContent =
+            person.biography || "No biography available.";
+
+          const moviesResponse = await fetch(
+            "/api/people/" + personId + "/movies",
+          );
+
+          if (!moviesResponse.ok) {
+            throw new Error("Could not load movie credits.");
+          }
+
+          const credits = await moviesResponse.json();
+
+          const movieList = document.getElementById("movieList");
+          movieList.innerHTML = "";
+
+          if (credits.length === 0) {
+            movieList.textContent = "No movie credits available.";
+            return;
+          }
+
+          credits.forEach((credit) => {
+            const movie = document.createElement("div");
+            movie.className = "movie";
+
+            movie.textContent = credit.movie.name + " - " + credit.relation;
+
+            movieList.appendChild(movie);
+          });
+        } catch (error) {
+          document.getElementById("personName").textContent =
+            "Could not load person details.";
+
+          console.error(error);
+        }
+      }
+
+      loadPersonDetails();
+    </script>
+  </body>
+</html>
