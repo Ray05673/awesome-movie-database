@@ -1,27 +1,50 @@
+
 package com.awesome.moviedatabase;
 
 import org.springframework.web.bind.annotation.*;
+import com.fasterxml.jackson.databind.JsonNode;
+
+import java.io.IOException;
 import java.util.List;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 
 @RestController
 @RequestMapping("/api/movies")
 public class MovieController {
 
     private final MovieRepository movieRepository;
+    private final TmdbService tmdbService;
 
-    public MovieController(MovieRepository movieRepository) {
+    public MovieController(
+            MovieRepository movieRepository,
+            TmdbService tmdbService) {
+
         this.movieRepository = movieRepository;
+        this.tmdbService = tmdbService;
     }
 
+    // Search movies already stored in MariaDB
     @GetMapping("/search")
     public List<Movie> searchMovies(@RequestParam String name) {
         return movieRepository.findByNameContainingIgnoreCase(name);
+    }
+
+    // Search all matching movies through TMDB
+    @GetMapping("/tmdb/search")
+    public JsonNode searchTmdb(@RequestParam String query)
+            throws IOException, InterruptedException {
+
+        JsonNode results = new com.fasterxml.jackson.databind.ObjectMapper()
+                .readTree(tmdbService.searchMovies(query));
+
+        return results.path("results");
+    }
+
+    // Import a TMDB movie or return it if already imported
+    @PostMapping("/tmdb/import/{tmdbId}")
+    public Movie importTmdbMovie(@PathVariable Long tmdbId)
+            throws IOException, InterruptedException {
+
+        return tmdbService.importMovie(tmdbId);
     }
 
     @GetMapping
@@ -35,8 +58,9 @@ public class MovieController {
     }
 
     @PutMapping("/{id}")
-    public Movie updateMovie(@PathVariable Integer id, @RequestBody Movie updateMovie) {
-        // TODO: process PUT request
+    public Movie updateMovie(
+            @PathVariable Integer id,
+            @RequestBody Movie updateMovie) {
 
         return movieRepository.findById(id).map(movie -> {
             movie.setName(updateMovie.getName());
@@ -44,9 +68,9 @@ public class MovieController {
             movie.setRunTime(updateMovie.getRunTime());
             movie.setReleaseDate(updateMovie.getReleaseDate());
             movie.setDescription(updateMovie.getDescription());
+
             return movieRepository.save(movie);
-        })
-                .orElse(null);
+        }).orElse(null);
     }
 
     @DeleteMapping("/{id}")
@@ -56,14 +80,6 @@ public class MovieController {
 
     @PostMapping
     public Movie addMovie(@RequestBody Movie movie) {
-        // TODO: process POST request
-
         return movieRepository.save(movie);
     }
-
-    @GetMapping("tmdb/search")
-    public JsonNode searchTmdbMovies(@RequestParam String query) {
-        return tmdbService.searchMoviesJson(query).path("results");
-    }
-
 }
