@@ -152,7 +152,11 @@
           .map(
             (person) => `
             <div class="person-card">
-                <h3>${person.name}</h3>
+    <h3>
+        <a href="/person-details.html?id=${person.id}">
+            ${person.name}
+        </a>
+    </h3>
                 <p><strong>Gender:</strong> ${person.gender || "Not listed"}</p>
                 <p><strong>Birth Date:</strong> ${person.birthDate || "Not listed"}</p>
                 <p><strong>Birthplace:</strong> ${person.birthPlace || "Not listed"}</p>
