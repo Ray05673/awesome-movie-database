@@ -365,6 +365,91 @@
         });
 
       loadPeople();
+
+      // Load people and movies into the dropdowns
+      async function loadCreditDropdowns() {
+        try {
+          const peopleResponse = await fetch("/api/people");
+          const moviesResponse = await fetch("/api/people/movies");
+
+          if (!peopleResponse.ok || !moviesResponse.ok) {
+            throw new Error("Could not load dropdown information.");
+          }
+
+          const people = await peopleResponse.json();
+          const movies = await moviesResponse.json();
+
+          const personDropdown = document.getElementById("creditPerson");
+          const movieDropdown = document.getElementById("creditMovie");
+
+          // Add people to the dropdown
+          people.forEach((person) => {
+            const option = document.createElement("option");
+
+            option.value = person.id;
+            option.textContent = person.name;
+
+            personDropdown.appendChild(option);
+          });
+
+          // Add movies to the dropdown
+          movies.forEach((movie) => {
+            const option = document.createElement("option");
+
+            option.value = movie.id;
+            option.textContent = movie.name;
+
+            movieDropdown.appendChild(option);
+          });
+        } catch (error) {
+          alert(error.message);
+          console.error(error);
+        }
+      }
+
+      // Save a movie credit
+      document
+        .getElementById("addCreditForm")
+        .addEventListener("submit", async function (event) {
+          event.preventDefault();
+
+          const credit = {
+            personId: Number(document.getElementById("creditPerson").value),
+            movieId: Number(document.getElementById("creditMovie").value),
+            relation: document.getElementById("relation").value,
+          };
+
+          const csrfToken =
+            document.querySelector('meta[name="_csrf"]').content;
+
+          const csrfHeader = document.querySelector(
+            'meta[name="_csrf_header"]',
+          ).content;
+
+          try {
+            const response = await fetch("/api/people/credits", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                [csrfHeader]: csrfToken,
+              },
+              body: JSON.stringify(credit),
+            });
+
+            if (!response.ok) {
+              throw new Error("Could not add movie credit.");
+            }
+
+            alert("Movie credit added successfully!");
+
+            document.getElementById("addCreditForm").reset();
+
+            loadPeople();
+          } catch (error) {
+            alert(error.message);
+            console.error(error);
+          }
+        });
     </script>
   </body>
 </html>
