@@ -23,6 +23,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/users/**").hasRole("ADMIN")
+                        .requestMatchers("/admin-streaming-services.html").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/tmdb/import/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/tmdb/update-poster/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/tmdb/**").permitAll()
