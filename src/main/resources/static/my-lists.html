@@ -132,5 +132,160 @@
 
       <div id="listsContainer">Loading your lists...</div>
     </main>
+
+    <script>
+      // Get the CSRF token required for secure requests
+      async function getCsrfHeaders() {
+        const response = await fetch("/api/csrf");
+
+        if (!response.ok) {
+          throw new Error("Could not retrieve CSRF token.");
+        }
+
+        const csrf = await response.json();
+
+        return {
+          "Content-Type": "application/json",
+          [csrf.headerName]: csrf.token,
+        };
+      }
+
+      // Show the create-list form
+      function showCreateForm() {
+        document.getElementById("createListForm").classList.remove("hidden");
+      }
+
+      // Hide the create-list form
+      function hideCreateForm() {
+        document.getElementById("createListForm").classList.add("hidden");
+      }
+
+      // Create a new personalized list
+      async function createList() {
+        const name = document.getElementById("listName").value.trim();
+        const description = document
+          .getElementById("listDescription")
+          .value.trim();
+        const visibility = document.getElementById("listVisibility").checked;
+        const message = document.getElementById("createMessage");
+
+        if (!name) {
+          message.textContent = "Please enter a list name.";
+          return;
+        }
+
+        try {
+          const response = await fetch("/api/lists", {
+            method: "POST",
+            headers: await getCsrfHeaders(),
+            body: JSON.stringify({
+              name: name,
+              description: description,
+              visibility: visibility,
+            }),
+          });
+
+          if (!response.ok) {
+            throw new Error("Could not create the list.");
+          }
+
+          message.textContent = "List created successfully!";
+
+          document.getElementById("listName").value = "";
+          document.getElementById("listDescription").value = "";
+          document.getElementById("listVisibility").checked = false;
+
+          await loadLists();
+        } catch (error) {
+          message.textContent = error.message;
+          console.error(error);
+        }
+      }
+
+      // Load the logged-in user's personalized lists
+      async function loadLists() {
+        const container = document.getElementById("listsContainer");
+
+        try {
+          const response = await fetch("/api/lists");
+
+          if (!response.ok) {
+            throw new Error("Could not load your lists.");
+          }
+
+          const lists = await response.json();
+
+          container.innerHTML = "";
+
+          if (lists.length === 0) {
+            container.textContent = "You haven't created any lists yet.";
+            return;
+          }
+
+          lists.forEach((list) => {
+            const card = document.createElement("div");
+            card.className = "list-card";
+
+            const title = document.createElement("h3");
+            title.textContent = list.name;
+
+            const description = document.createElement("p");
+            description.textContent =
+              list.description || "No description provided.";
+
+            const visibility = document.createElement("p");
+            visibility.textContent = list.visibility ? "Public" : "Private";
+
+            card.appendChild(title);
+            card.appendChild(description);
+            card.appendChild(visibility);
+
+            container.appendChild(card);
+          });
+        } catch (error) {
+          container.textContent = error.message;
+          console.error(error);
+        }
+      }
+
+      // Check whether the user is logged in
+      async function checkLoginStatus() {
+        try {
+          const response = await fetch("/api/auth/status");
+          const loggedIn = await response.json();
+
+          document.getElementById("loginLink").hidden = loggedIn;
+          document.getElementById("registerLink").hidden = loggedIn;
+          document.getElementById("logoutButton").hidden = !loggedIn;
+        } catch (error) {
+          console.error("Could not check login status:", error);
+        }
+      }
+
+      // Log out the current user
+      async function logoutUser() {
+        try {
+          const csrf = await getCsrfHeaders();
+
+          const response = await fetch("/logout", {
+            method: "POST",
+            headers: csrf,
+          });
+
+          if (response.ok || response.redirected) {
+            window.location.href = "/login";
+          } else {
+            alert("Logout failed. Please try again.");
+          }
+        } catch (error) {
+          console.error(error);
+          alert("Something went wrong while logging out.");
+        }
+      }
+
+      // Run when the page opens
+      checkLoginStatus();
+      loadLists();
+    </script>
   </body>
 </html>
