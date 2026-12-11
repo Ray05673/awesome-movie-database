@@ -43,4 +43,9 @@ public class AdminControl {
     public String manageUsers() {
         return "admin-users";
     }
+
+    @GetMapping("/people")
+    public String managePeople() {
+        return "admin-people";
+    }
 }
