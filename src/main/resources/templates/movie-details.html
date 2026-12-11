@@ -253,6 +253,14 @@
 
           const replies = await response.json();
           container.innerHTML = "";
+          const poster = document.getElementById("moviePoster");
+
+          if (movie.posterPath) {
+            poster.src = "https://image.tmdb.org/t/p/w500" + movie.posterPath;
+            poster.style.display = "block";
+          } else {
+            poster.style.display = "none";
+          }
 
           replies.forEach((reply) => {
             const replyCard = document.createElement("div");
