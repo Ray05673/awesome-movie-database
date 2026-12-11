@@ -203,6 +203,7 @@
       }
 
       // Load the logged-in user's personalized lists
+
       async function loadLists() {
         const container = document.getElementById("listsContainer");
 
@@ -236,9 +237,21 @@
             const visibility = document.createElement("p");
             visibility.textContent = list.visibility ? "Public" : "Private";
 
+            const editButton = document.createElement("button");
+            editButton.textContent = "Edit";
+            editButton.onclick = () => editList(list);
+
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+            deleteButton.style.backgroundColor = "#dc2626";
+            deleteButton.style.marginLeft = "10px";
+            deleteButton.onclick = () => deleteList(list.id);
+
             card.appendChild(title);
             card.appendChild(description);
             card.appendChild(visibility);
+            card.appendChild(editButton);
+            card.appendChild(deleteButton);
 
             container.appendChild(card);
           });
