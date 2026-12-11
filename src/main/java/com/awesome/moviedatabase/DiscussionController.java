@@ -1,3 +1,4 @@
+
 package com.awesome.moviedatabase;
 
 import org.springframework.web.bind.annotation.*;
@@ -51,6 +52,15 @@ public class DiscussionController {
             @RequestBody Discussion newDiscussion,
             Authentication authentication) {
 
+        if (newDiscussion.getTitle() == null ||
+                newDiscussion.getTitle().isBlank() ||
+                newDiscussion.getBody() == null ||
+                newDiscussion.getBody().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Discussion title and message are required.");
+        }
+
         User user = userRepository
                 .findByUserName(authentication.getName())
                 .orElseThrow(() -> new ResponseStatusException(
@@ -76,6 +86,12 @@ public class DiscussionController {
             @RequestBody Discussion newReply,
             Authentication authentication) {
 
+        if (newReply.getBody() == null ||
+                newReply.getBody().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Reply message is required.");
+        }
+
         User user = userRepository
                 .findByUserName(authentication.getName())
                 .orElseThrow(() -> new ResponseStatusException(
@@ -86,6 +102,7 @@ public class DiscussionController {
                         HttpStatus.NOT_FOUND, "Discussion not found."));
 
         newReply.setId(null);
+        newReply.setTitle("Reply");
         newReply.setUserId(user.getId());
         newReply.setMovieId(parent.getMovieId());
         newReply.setParentDiscussionId(parent.getId());
