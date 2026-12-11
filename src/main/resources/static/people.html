@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>People - Awesome Movie Database</title>
+
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f4;
+        color: #222;
+      }
+
+      header {
+        background-color: #172554;
+        color: white;
+        padding: 25px;
+        text-align: center;
+      }
+
+      nav {
+        background-color: #1e3a8a;
+        padding: 15px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 20px;
+      }
+
+      nav a {
+        color: white;
+        text-decoration: none;
+        margin: 15px;
+      }
+
+      main {
+        padding: 30px;
+        text-align: center;
+      }
+
+      input {
+        padding: 12px;
+        width: 60%;
+        max-width: 400px;
+      }
+
+      button {
+        padding: 12px 20px;
+        background-color: #1e3a8a;
+        color: white;
+        border: none;
+        cursor: pointer;
+      }
+
+      #accountNavigation {
+        margin-left: auto;
+      }
+
+      .person-card {
+        display: inline-block;
+        background: white;
+        padding: 20px;
+        margin: 15px;
+        width: 240px;
+        border-radius: 8px;
+        vertical-align: top;
+        text-align: left;
+      }
+
+      .person-card h3 {
+        color: #1e3a8a;
+      }
+
+      .person-card p {
+        line-height: 1.5;
+      }
+
+      #peopleResults {
+        margin-top: 25px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <h1>Awesome Movie Database</h1>
+      <p>Discover the people behind your favorite movies</p>
+    </header>
+
+    <nav>
+      <a href="/">Home</a>
+      <a href="/#movies">Movies</a>
+      <a href="/people.html">People</a>
+      <a href="/lists.html">Lists</a>
+      <a href="/discussions.html">Discussions</a>
+
+      <div id="accountNavigation">
+        <a href="/login">Login</a>
+        <a href="/register">Register</a>
+      </div>
+    </nav>
+
+    <main>
+      <h2>People in the Movie Industry</h2>
+      <p>Explore actors, directors, producers, and other movie contributors.</p>
+
+      <input
+        type="text"
+        id="personSearch"
+        placeholder="Search for a person..."
+      />
+
+      <button onclick="searchPeople()">Search</button>
+
+      <div id="peopleResults">Loading people...</div>
+    </main>
+
+    <script>
+      let allPeople = [];
+
+      async function loadPeople() {
+        const results = document.getElementById("peopleResults");
+
+        try {
+          const response = await fetch("/api/people");
+
+          if (!response.ok) {
+            throw new Error("Could not load people.");
+          }
+
+          allPeople = await response.json();
+
+          displayPeople(allPeople);
+        } catch (error) {
+          results.innerHTML = "Could not load people.";
+          console.error(error);
+        }
+      }
+
+      function displayPeople(people) {
+        const results = document.getElementById("peopleResults");
+
+        if (people.length === 0) {
+          results.innerHTML = "No people found.";
+          return;
+        }
+
+        results.innerHTML = people
+          .map(
+            (person) => `
+            <div class="person-card">
+                <h3>${person.name}</h3>
+                <p><strong>Gender:</strong> ${person.gender || "Not listed"}</p>
+                <p><strong>Birth Date:</strong> ${person.birthDate || "Not listed"}</p>
+                <p><strong>Birthplace:</strong> ${person.birthPlace || "Not listed"}</p>
+                <p>${person.biography || "No biography available."}</p>
+            </div>
+        `,
+          )
+          .join("");
+      }
+
+      function searchPeople() {
+        const search = document
+          .getElementById("personSearch")
+          .value.trim()
+          .toLowerCase();
+
+        const filteredPeople = allPeople.filter((person) =>
+          person.name.toLowerCase().includes(search),
+        );
+
+        displayPeople(filteredPeople);
+      }
+
+      loadPeople();
+    </script>
+  </body>
+</html>
