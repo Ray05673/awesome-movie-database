@@ -35,11 +35,11 @@
         margin-top: 0;
       }
 
-      .review-section {
+      .discussion-section {
         margin-top: 35px;
       }
 
-      .review-form {
+      .discussion-form {
         background: #222;
         padding: 25px;
         border-radius: 10px;
@@ -47,8 +47,7 @@
       }
 
       input,
-      textarea,
-      select {
+      textarea {
         display: block;
         width: 100%;
         box-sizing: border-box;
@@ -78,16 +77,11 @@
         background: #1d4ed8;
       }
 
-      .review-card {
+      .discussion-card {
         background: #222;
         padding: 20px;
         margin-bottom: 15px;
         border-radius: 8px;
-      }
-
-      .stars {
-        color: #facc15;
-        font-size: 20px;
       }
 
       .message {
@@ -109,88 +103,48 @@
         <p id="movieDescription"></p>
       </div>
 
-      <section class="review-section">
-        <h2 id="reviewHeading">Write a Review</h2>
+      <section class="discussion-section">
+        <h2>Movie Discussions</h2>
 
-        <p id="loginMessage" style="display: none">
+        <p id="discussionLoginMessage" style="display: none">
           Please <a href="/login" style="color: #60a5fa">log in</a> or
           <a href="/register" style="color: #60a5fa">register</a>
-          to write a review.
+          to participate in discussions.
         </p>
 
-        <div class="review-form" id="reviewFormContainer">
-          <form id="reviewForm">
-            <label for="rating">Your Rating</label>
-            <select id="rating" required>
-              <option value="">Choose a rating</option>
-              <option value="5">★★★★★ - Excellent</option>
-              <option value="4">★★★★ - Very Good</option>
-              <option value="3">★★★ - Good</option>
-              <option value="2">★★ - Fair</option>
-              <option value="1">★ - Poor</option>
-            </select>
+        <div class="discussion-form" id="discussionFormContainer">
+          <h3>Start a Discussion</h3>
 
-            <label for="reviewText">Your Review</label>
+          <form id="discussionForm">
+            <label for="discussionTitle">Discussion Title</label>
+            <input
+              type="text"
+              id="discussionTitle"
+              placeholder="What would you like to discuss?"
+              required
+            />
+
+            <label for="discussionBody">Your Message</label>
             <textarea
-              id="reviewText"
-              placeholder="What did you think of this movie?"
+              id="discussionBody"
+              placeholder="Share your thoughts about this movie..."
               required
             ></textarea>
 
-            <button type="submit">Submit Review</button>
-            <p id="reviewMessage" class="message"></p>
+            <button type="submit">Post Discussion</button>
+            <p id="discussionMessage" class="message"></p>
           </form>
         </div>
 
-        <h2>Movie Reviews</h2>
-        <div id="reviewsList">Loading reviews...</div>
+        <h3>Community Discussions</h3>
+        <div id="discussionsList">Loading discussions...</div>
       </section>
     </div>
-
-    <hr style="margin-top: 40px; border-color: #444" />
-
-    <section class="review-section">
-      <h2>Movie Discussions</h2>
-
-      <p id="discussionLoginMessage" style="display: none">
-        Please <a href="/login" style="color: #60a5fa">log in</a> or
-        <a href="/register" style="color: #60a5fa">register</a>
-        to participate in discussions.
-      </p>
-
-      <div class="review-form" id="discussionFormContainer">
-        <h3>Start a Discussion</h3>
-
-        <form id="discussionForm">
-          <label for="discussionTitle">Discussion Title</label>
-          <input
-            type="text"
-            id="discussionTitle"
-            placeholder="What would you like to discuss?"
-            required
-          />
-
-          <label for="discussionBody">Your Message</label>
-          <textarea
-            id="discussionBody"
-            placeholder="Share your thoughts about this movie..."
-            required
-          ></textarea>
-
-          <button type="submit">Post Discussion</button>
-
-          <p id="discussionMessage" class="message"></p>
-        </form>
-      </div>
-
-      <h3>Community Discussions</h3>
-      <div id="discussionsList">Loading discussions...</div>
-    </section>
 
     <script>
       const movieId = new URLSearchParams(window.location.search).get("id");
 
-      // Load all discussions for the current movie
+      // Load discussions for this movie
       async function loadDiscussions() {
         const container = document.getElementById("discussionsList");
 
@@ -202,7 +156,6 @@
           }
 
           const discussions = await response.json();
-
           container.innerHTML = "";
 
           if (discussions.length === 0) {
@@ -213,7 +166,7 @@
 
           for (const discussion of discussions) {
             const card = document.createElement("div");
-            card.className = "review-card";
+            card.className = "discussion-card";
 
             const title = document.createElement("h3");
             title.textContent = discussion.title;
@@ -256,7 +209,7 @@
         }
       }
 
-      // Load replies belonging to a discussion
+      // Load replies
       async function loadReplies(discussionId, container) {
         try {
           const response = await fetch(
@@ -268,13 +221,11 @@
           }
 
           const replies = await response.json();
-
           container.innerHTML = "";
 
           replies.forEach((reply) => {
             const replyCard = document.createElement("div");
-            replyCard.className = "review-card";
-
+            replyCard.className = "discussion-card";
             replyCard.style.backgroundColor = "#333";
 
             const username = document.createElement("p");
@@ -296,7 +247,7 @@
         }
       }
 
-      // Display a form for replying
+      // Display reply form
       function showReplyForm(discussionId, card) {
         if (document.getElementById("replyForm")) {
           return;
@@ -313,7 +264,6 @@
         button.textContent = "Post Reply";
 
         form.append(textarea, button);
-
         card.appendChild(form);
 
         form.addEventListener("submit", async (event) => {
@@ -356,6 +306,7 @@
           event.preventDefault();
 
           const message = document.getElementById("discussionMessage");
+
           message.textContent = "Posting discussion...";
 
           try {
@@ -391,7 +342,7 @@
           }
         });
 
-      // Check whether the user can participate in discussions
+      // Check login status
       async function checkDiscussionAccess() {
         try {
           const response = await fetch("/api/auth/status");
@@ -407,6 +358,7 @@
         }
       }
 
+      // Load movie details
       async function loadMovie() {
         if (!movieId) {
           document.getElementById("movieName").textContent =
@@ -424,12 +376,16 @@
           const movie = await response.json();
 
           document.getElementById("movieName").textContent = movie.name;
+
           document.getElementById("movieGenre").textContent =
             "Genre: " + movie.genre;
+
           document.getElementById("movieRuntime").textContent =
             "Runtime: " + movie.runTime + " minutes";
+
           document.getElementById("movieReleaseDate").textContent =
             "Release Date: " + movie.releaseDate;
+
           document.getElementById("movieDescription").textContent =
             movie.description || "No description available.";
         } catch (error) {
@@ -439,122 +395,8 @@
         }
       }
 
-      async function loadReviews() {
-        if (!movieId) return;
-
-        const reviewsList = document.getElementById("reviewsList");
-
-        try {
-          const response = await fetch(`/api/reviews/movie/${movieId}`);
-
-          if (!response.ok) {
-            throw new Error("Could not load reviews");
-          }
-
-          const reviews = await response.json();
-          reviewsList.innerHTML = "";
-
-          if (reviews.length === 0) {
-            reviewsList.textContent = "No reviews yet. Be the first!";
-            return;
-          }
-
-          reviews.forEach((review) => {
-            const card = document.createElement("div");
-            card.className = "review-card";
-
-            const rating = document.createElement("div");
-            rating.className = "stars";
-            rating.textContent = "★".repeat(review.rating);
-
-            const username = document.createElement("p");
-            username.textContent =
-              "User: " + (review.user?.userName || "Movie fan");
-
-            const reviewText = document.createElement("p");
-            reviewText.textContent = review.reviewText || "";
-
-            card.append(rating, username, reviewText);
-            reviewsList.appendChild(card);
-          });
-        } catch (error) {
-          reviewsList.textContent = "Could not load reviews.";
-          console.error(error);
-        }
-      }
-
-      document
-        .getElementById("reviewForm")
-        .addEventListener("submit", async function (event) {
-          event.preventDefault();
-
-          const message = document.getElementById("reviewMessage");
-          message.textContent = "Submitting review...";
-
-          try {
-            const csrfResponse = await fetch("/api/csrf");
-
-            if (!csrfResponse.ok) {
-              throw new Error("Could not get security token.");
-            }
-
-            const csrf = await csrfResponse.json();
-
-            const response = await fetch("/api/reviews", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                [csrf.headerName]: csrf.token,
-              },
-              body: JSON.stringify({
-                movieId: Number(movieId),
-                rating: Number(document.getElementById("rating").value),
-                reviewText: document.getElementById("reviewText").value,
-              }),
-            });
-
-            const result = await response.json();
-
-            if (!response.ok) {
-              throw new Error(result.message || "Could not submit review.");
-            }
-
-            message.textContent = "Your review was submitted!";
-            document.getElementById("reviewForm").reset();
-            await loadReviews();
-          } catch (error) {
-            message.textContent = error.message;
-          }
-        });
-
-      async function checkReviewAccess() {
-        try {
-          const response = await fetch("/api/auth/status");
-
-          if (!response.ok) {
-            throw new Error("Could not check login status.");
-          }
-
-          const loggedIn = await response.json();
-
-          const reviewForm = document.getElementById("reviewFormContainer");
-          const loginMessage = document.getElementById("loginMessage");
-
-          if (loggedIn === true) {
-            reviewForm.style.display = "block";
-            loginMessage.style.display = "none";
-          } else {
-            reviewForm.style.display = "none";
-            loginMessage.style.display = "block";
-          }
-        } catch (error) {
-          console.error("Could not check login status:", error);
-        }
-      }
-
+      // Start page
       loadMovie();
-      loadReviews();
-      checkReviewAccess();
       loadDiscussions();
       checkDiscussionAccess();
     </script>
