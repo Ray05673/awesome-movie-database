@@ -367,22 +367,21 @@
       loadPeople();
 
       // Load people and movies into the dropdowns
+
       async function loadCreditDropdowns() {
+        const personDropdown = document.getElementById("creditPerson");
+        const movieDropdown = document.getElementById("creditMovie");
+
+        // Load people
         try {
           const peopleResponse = await fetch("/api/people");
-          const moviesResponse = await fetch("/api/people/movies");
 
-          if (!peopleResponse.ok || !moviesResponse.ok) {
-            throw new Error("Could not load dropdown information.");
+          if (!peopleResponse.ok) {
+            throw new Error("Could not load people.");
           }
 
           const people = await peopleResponse.json();
-          const movies = await moviesResponse.json();
 
-          const personDropdown = document.getElementById("creditPerson");
-          const movieDropdown = document.getElementById("creditMovie");
-
-          // Add people to the dropdown
           people.forEach((person) => {
             const option = document.createElement("option");
 
@@ -391,8 +390,20 @@
 
             personDropdown.appendChild(option);
           });
+        } catch (error) {
+          console.error("People dropdown error:", error);
+        }
 
-          // Add movies to the dropdown
+        // Load movies
+        try {
+          const moviesResponse = await fetch("/api/people/movies");
+
+          if (!moviesResponse.ok) {
+            throw new Error("Could not load movies.");
+          }
+
+          const movies = await moviesResponse.json();
+
           movies.forEach((movie) => {
             const option = document.createElement("option");
 
@@ -402,55 +413,9 @@
             movieDropdown.appendChild(option);
           });
         } catch (error) {
-          alert(error.message);
-          console.error(error);
+          console.error("Movie dropdown error:", error);
         }
       }
-
-      // Save a movie credit
-      document
-        .getElementById("addCreditForm")
-        .addEventListener("submit", async function (event) {
-          event.preventDefault();
-
-          const credit = {
-            personId: Number(document.getElementById("creditPerson").value),
-            movieId: Number(document.getElementById("creditMovie").value),
-            relation: document.getElementById("relation").value,
-          };
-
-          const csrfToken =
-            document.querySelector('meta[name="_csrf"]').content;
-
-          const csrfHeader = document.querySelector(
-            'meta[name="_csrf_header"]',
-          ).content;
-
-          try {
-            const response = await fetch("/api/people/credits", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                [csrfHeader]: csrfToken,
-              },
-              body: JSON.stringify(credit),
-            });
-
-            if (!response.ok) {
-              throw new Error("Could not add movie credit.");
-            }
-
-            alert("Movie credit added successfully!");
-
-            document.getElementById("addCreditForm").reset();
-
-            loadPeople();
-            loadCreditDropdowns();
-          } catch (error) {
-            alert(error.message);
-            console.error(error);
-          }
-        });
     </script>
   </body>
 </html>
