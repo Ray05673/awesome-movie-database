@@ -39,4 +39,10 @@ public class PersonController {
     public Person addPerson(@RequestBody Person person) {
         return personRepository.save(person);
     }
+
+    // Get all movies associated with a person
+    @GetMapping("/{id}/movies")
+    public List<MoviePerson> getPersonMovies(@PathVariable int id) {
+        return moviePersonRepository.findByPerson_Id(id);
+    }
 }
