@@ -560,16 +560,19 @@
           return;
         }
 
+        resultsContainer.textContent = "Searching TMDB...";
+
         try {
           const response = await fetch(
-            `/api/movies/search?name=${encodeURIComponent(searchName)}`,
+            `/api/movies/tmdb/search?query=${encodeURIComponent(searchName)}`,
           );
 
           if (!response.ok) {
-            throw new Error("Could not search for movies.");
+            throw new Error("Could not search TMDB.");
           }
 
-          const movies = await response.json();
+          const data = await response.json();
+          const movies = data.results || [];
 
           resultsContainer.innerHTML = "";
 
@@ -583,15 +586,57 @@
             movieCard.className = "list-card";
 
             const title = document.createElement("h3");
-            title.textContent = movie.name;
+            title.textContent = movie.title;
+
+            const releaseDate = document.createElement("p");
+            releaseDate.textContent =
+              movie.release_date || "Release date unavailable";
+
+            movieCard.appendChild(title);
+            movieCard.appendChild(releaseDate);
+
+            if (movie.poster_path) {
+              const poster = document.createElement("img");
+              poster.src = `https://image.tmdb.org/t/p/w200${movie.poster_path}`;
+              poster.alt = movie.title;
+              poster.style.width = "100px";
+              poster.style.display = "block";
+
+              movieCard.appendChild(poster);
+            }
 
             const addButton = document.createElement("button");
             addButton.textContent = "Add to List";
-            addButton.onclick = () => addMovieToList(listId, movie.id);
 
-            movieCard.appendChild(title);
+            addButton.onclick = async () => {
+              try {
+                addButton.disabled = true;
+                addButton.textContent = "Adding...";
+
+                const importResponse = await fetch(
+                  `/api/movies/tmdb/import/${movie.id}`,
+                  {
+                    method: "POST",
+                    headers: await getCsrfHeaders(),
+                  },
+                );
+
+                if (!importResponse.ok) {
+                  throw new Error(await importResponse.text());
+                }
+
+                const savedMovie = await importResponse.json();
+
+                await addMovieToList(listId, savedMovie.id);
+              } catch (error) {
+                alert(error.message);
+                addButton.disabled = false;
+                addButton.textContent = "Add to List";
+                console.error(error);
+              }
+            };
+
             movieCard.appendChild(addButton);
-
             resultsContainer.appendChild(movieCard);
           });
         } catch (error) {
