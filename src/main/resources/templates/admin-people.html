@@ -223,9 +223,42 @@
 
           const movieCell = document.createElement("td");
           movieCell.className = "movie-list";
-          movieCell.textContent = "Movie credits coming next";
+          movieCell.textContent = "Loading movie credits...";
 
           row.appendChild(movieCell);
+
+          // Get this person's movie credits
+          fetch("/api/people/" + person.id + "/movies")
+            .then((response) => {
+              if (!response.ok) {
+                throw new Error("Could not load movie credits.");
+              }
+
+              return response.json();
+            })
+            .then((credits) => {
+              movieCell.innerHTML = "";
+
+              if (credits.length === 0) {
+                movieCell.textContent = "No movie credits yet.";
+                return;
+              }
+
+              credits.forEach((credit) => {
+                const movieName = document.createElement("div");
+                movieName.textContent = credit.movie.name;
+
+                const contribution = document.createElement("small");
+                contribution.textContent = " (" + credit.relation + ")";
+
+                movieCell.appendChild(movieName);
+                movieCell.appendChild(contribution);
+              });
+            })
+            .catch((error) => {
+              movieCell.textContent = "Could not load movie credits.";
+              console.error(error);
+            });
 
           table.appendChild(row);
         });
