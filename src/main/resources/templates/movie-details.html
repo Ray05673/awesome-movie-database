@@ -273,18 +273,23 @@
       async function checkReviewAccess() {
         try {
           const response = await fetch("/api/auth/status");
+
+          if (!response.ok) {
+            throw new Error("Could not check login status.");
+          }
+
           const loggedIn = await response.json();
 
-          document.getElementById("reviewFormContainer").style.display =
-            loggedIn ? "block" : "none";
+          const reviewForm = document.getElementById("reviewFormContainer");
+          const loginMessage = document.getElementById("loginMessage");
 
-          document.getElementById("reviewHeading").style.display = loggedIn
-            ? "block"
-            : "none";
-
-          document.getElementById("loginMessage").style.display = loggedIn
-            ? "none"
-            : "block";
+          if (loggedIn === true) {
+            reviewForm.style.display = "block";
+            loginMessage.style.display = "none";
+          } else {
+            reviewForm.style.display = "none";
+            loginMessage.style.display = "block";
+          }
         } catch (error) {
           console.error("Could not check login status:", error);
         }
