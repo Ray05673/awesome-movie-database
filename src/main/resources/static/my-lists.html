@@ -460,6 +460,57 @@
           console.error(error);
         }
       }
+
+      async function searchMoviesForList(listId) {
+        const searchInput = document.getElementById("movieSearchInput");
+        const resultsContainer = document.getElementById("movieSearchResults");
+
+        const searchName = searchInput.value.trim();
+
+        if (!searchName) {
+          resultsContainer.textContent = "Please enter a movie name.";
+          return;
+        }
+
+        try {
+          const response = await fetch(
+            `/api/movies/search?name=${encodeURIComponent(searchName)}`,
+          );
+
+          if (!response.ok) {
+            throw new Error("Could not search for movies.");
+          }
+
+          const movies = await response.json();
+
+          resultsContainer.innerHTML = "";
+
+          if (movies.length === 0) {
+            resultsContainer.textContent = "No movies found.";
+            return;
+          }
+
+          movies.forEach((movie) => {
+            const movieCard = document.createElement("div");
+            movieCard.className = "list-card";
+
+            const title = document.createElement("h3");
+            title.textContent = movie.name;
+
+            const addButton = document.createElement("button");
+            addButton.textContent = "Add to List";
+            addButton.onclick = () => addMovieToList(listId, movie.id);
+
+            movieCard.appendChild(title);
+            movieCard.appendChild(addButton);
+
+            resultsContainer.appendChild(movieCard);
+          });
+        } catch (error) {
+          resultsContainer.textContent = error.message;
+          console.error(error);
+        }
+      }
     </script>
   </body>
 </html>
