@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage Theaters | Awesome Movie Database</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        background: #141414;
+        color: white;
+        margin: 0;
+        padding: 30px;
+      }
+
+      h1 {
+        color: #e50914;
+      }
+
+      .section {
+        background: #222;
+        padding: 25px;
+        margin-top: 25px;
+        border-radius: 8px;
+      }
+
+      input,
+      select,
+      textarea {
+        display: block;
+        width: 100%;
+        max-width: 500px;
+        padding: 10px;
+        margin: 8px 0 18px;
+        border: 1px solid #555;
+        border-radius: 4px;
+      }
+
+      textarea {
+        min-height: 100px;
+      }
+
+      button {
+        padding: 10px 16px;
+        cursor: pointer;
+        border: none;
+        border-radius: 4px;
+        background: #23418c;
+        color: white;
+        margin-right: 8px;
+      }
+
+      button:hover {
+        background: #192750;
+      }
+
+      .delete-button {
+        background: #e50914;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        background: #222;
+      }
+
+      th,
+      td {
+        padding: 12px;
+        border-bottom: 1px solid #444;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        background: #333;
+      }
+
+      .back-link {
+        display: inline-block;
+        margin-bottom: 20px;
+        color: white;
+      }
+
+      .movie-list {
+        min-width: 180px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <a class="back-link" href="/admin/dashboard">← Back to Dashboard</a>
+
+    <h1>Theater Management</h1>
+
+    <p>Add and manage theaters, locations, movies, and showtimes.</p>
+
+    <div class="section">
+      <h2>Add a Theater</h2>
+
+      <form id="addTheaterForm">
+        <label for="theaterName">Theater Name</label>
+        <input type="text" id="theaterName" required maxlength="100" />
+
+        <label for="location">Location</label>
+        <input type="text" id="location" required maxlength="100" />
+
+        <label for="description">Description</label>
+        <textarea id="description"></textarea>
+
+        <button type="submit">Add Theater</button>
+      </form>
+    </div>
+
+    <div class="section">
+      <h2>Assign Movies and Showtimes</h2>
+
+      <form id="assignMovieForm">
+        <label for="theaterDropdown">Select Theater</label>
+        <select id="theaterDropdown" required>
+          <option value="">Choose a theater</option>
+        </select>
+
+        <label for="movieDropdown">Select Movie</label>
+        <select id="movieDropdown" required>
+          <option value="">Choose a movie</option>
+        </select>
+
+        <label for="showTime">Showtime</label>
+        <input type="datetime-local" id="showTime" required />
+
+        <button type="submit">Assign Movie and Showtime</button>
+      </form>
+    </div>
+
+    <div class="section">
+      <h2>Search Theaters</h2>
+
+      <input
+        type="text"
+        id="theaterSearch"
+        placeholder="Search by theater name..."
+      />
+
+      <button type="button" onclick="searchTheaters()">Search</button>
+      <button type="button" onclick="loadTheaters()">Show All</button>
+    </div>
+
+    <div class="section">
+      <h2>Theaters in Database</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Theater Name</th>
+            <th>Location</th>
+            <th>Description</th>
+            <th>Movies and Showtimes</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody id="theaterTable">
+          <tr>
+            <td colspan="6">Loading theaters...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <script>
+      async function getCsrfHeaders() {
+        const response = await fetch("/api/csrf");
+
+        if (!response.ok) {
+          throw new Error("Could not retrieve CSRF token.");
+        }
+
+        const csrf = await response.json();
+
+        return {
+          "Content-Type": "application/json",
+          [csrf.headerName]: csrf.token,
+        };
+      }
+
+      async function loadTheaters() {
+        const table = document.getElementById("theaterTable");
+
+        try {
+          const response = await fetch("/api/theaters");
+
+          if (!response.ok) {
+            throw new Error("Could not load theaters.");
+          }
+
+          const theaters = await response.json();
+
+          displayTheaters(theaters);
+          loadTheaterDropdown();
+        } catch (error) {
+          table.innerHTML =
+            '<tr><td colspan="6">Error loading theaters.</td></tr>';
+
+          console.error(error);
+        }
+      }
+
+      function displayTheaters(theaters) {
+        const table = document.getElementById("theaterTable");
+
+        table.innerHTML = "";
+
+        if (theaters.length === 0) {
+          table.innerHTML = '<tr><td colspan="6">No theaters found.</td></tr>';
+          return;
+        }
+
+        theaters.forEach((theater) => {
+          const row = document.createElement("tr");
+
+          const values = [
+            theater.id,
+            theater.name,
+            theater.location,
+            theater.description || "No description provided",
+          ];
+
+          values.forEach((value) => {
+            const cell = document.createElement("td");
+            cell.textContent = value ?? "";
+            row.appendChild(cell);
+          });
+
+          const movieCell = document.createElement("td");
+          movieCell.className = "movie-list";
+          movieCell.textContent = "Loading movies and showtimes...";
+
+          row.appendChild(movieCell);
+
+          fetch("/api/theaters/" + theater.id + "/movies")
+            .then((response) => {
+              if (!response.ok) {
+                throw new Error("Could not load showtimes.");
+              }
+
+              return response.json();
+            })
+            .then((connections) => {
+              movieCell.innerHTML = "";
+
+              if (connections.length === 0) {
+                movieCell.textContent = "No movies assigned.";
+                return;
+              }
+
+              connections.forEach((connection) => {
+                const movieName = document.createElement("div");
+                movieName.textContent = connection.movie.name;
+
+                const showTime = document.createElement("small");
+                showTime.textContent = "Showtime: " + connection.id.showTime;
+
+                movieCell.appendChild(movieName);
+                movieCell.appendChild(showTime);
+              });
+            })
+            .catch((error) => {
+              movieCell.textContent = "Could not load movies and showtimes.";
+
+              console.error(error);
+            });
+
+          const actionCell = document.createElement("td");
+
+          const editButton = document.createElement("button");
+          editButton.textContent = "Edit";
+          editButton.onclick = () => editTheater(theater);
+
+          const deleteButton = document.createElement("button");
+          deleteButton.textContent = "Delete";
+          deleteButton.className = "delete-button";
+          deleteButton.onclick = () => deleteTheater(theater.id);
+
+          actionCell.appendChild(editButton);
+          actionCell.appendChild(deleteButton);
+
+          row.appendChild(actionCell);
+          table.appendChild(row);
+        });
+      }
+
+      async function searchTheaters() {
+        const name = document.getElementById("theaterSearch").value.trim();
+
+        if (!name) {
+          loadTheaters();
+          return;
+        }
+
+        try {
+          const response = await fetch(
+            "/api/theaters/search?name=" + encodeURIComponent(name),
+          );
+
+          if (!response.ok) {
+            throw new Error("Could not search theaters.");
+          }
+
+          const theaters = await response.json();
+          displayTheaters(theaters);
+        } catch (error) {
+          alert(error.message);
+          console.error(error);
+        }
+      }
+
+      document
+        .getElementById("addTheaterForm")
+        .addEventListener("submit", async function (event) {
+          event.preventDefault();
+
+          const theater = {
+            name: document.getElementById("theaterName").value.trim(),
+            location: document.getElementById("location").value.trim(),
+            description: document.getElementById("description").value.trim(),
+          };
+
+          try {
+            const response = await fetch("/api/theaters", {
+              method: "POST",
+              headers: await getCsrfHeaders(),
+              body: JSON.stringify(theater),
+            });
+
+            if (!response.ok) {
+              throw new Error(
+                "Could not add theater. Status: " + response.status,
+              );
+            }
+
+            alert("Theater added successfully!");
+
+            document.getElementById("addTheaterForm").reset();
+
+            loadTheaters();
+          } catch (error) {
+            alert(error.message);
+            console.error(error);
+          }
+        });
+
+      async function loadTheaterDropdown() {
+        const dropdown = document.getElementById("theaterDropdown");
+
+        dropdown.innerHTML = '<option value="">Choose a theater</option>';
+
+        try {
+          const response = await fetch("/api/theaters");
+
+          if (!response.ok) {
+            throw new Error("Could not load theaters.");
+          }
+
+          const theaters = await response.json();
+
+          theaters.forEach((theater) => {
+            const option = document.createElement("option");
+            option.value = theater.id;
+            option.textContent = theater.name;
+            dropdown.appendChild(option);
+          });
+        } catch (error) {
+          console.error(error);
+        }
+      }
+
+      async function loadMovieDropdown() {
+        const dropdown = document.getElementById("movieDropdown");
+
+        try {
+          const response = await fetch("/api/theaters/movies");
+
+          if (!response.ok) {
+            throw new Error("Could not load movies.");
+          }
+
+          const movies = await response.json();
+
+          movies.forEach((movie) => {
+            const option = document.createElement("option");
+            option.value = movie.id;
+            option.textContent = movie.name;
+            dropdown.appendChild(option);
+          });
+        } catch (error) {
+          console.error(error);
+        }
+      }
+
+      document
+        .getElementById("assignMovieForm")
+        .addEventListener("submit", async function (event) {
+          event.preventDefault();
+
+          const movieId = document.getElementById("movieDropdown").value;
+          const theaterId = document.getElementById("theaterDropdown").value;
+          const showTime = document.getElementById("showTime").value;
+
+          try {
+            const response = await fetch(
+              "/api/theaters/assign?movieId=" +
+                encodeURIComponent(movieId) +
+                "&theaterId=" +
+                encodeURIComponent(theaterId) +
+                "&showTime=" +
+                encodeURIComponent(showTime),
+              {
+                method: "POST",
+                headers: await getCsrfHeaders(),
+              },
+            );
+
+            if (!response.ok) {
+              throw new Error(
+                "Could not assign movie and showtime. Check whether this showtime already exists.",
+              );
+            }
+
+            alert("Movie and showtime assigned successfully!");
+
+            document.getElementById("assignMovieForm").reset();
+
+            loadTheaters();
+          } catch (error) {
+            alert(error.message);
+            console.error(error);
+          }
+        });
+
+      async function editTheater(theater) {
+        const name = prompt("Enter theater name:", theater.name);
+
+        if (name === null) return;
+
+        const location = prompt("Enter theater location:", theater.location);
+
+        if (location === null) return;
+
+        const description = prompt(
+          "Enter theater description:",
+          theater.description || "",
+        );
+
+        if (description === null) return;
+
+        try {
+          const response = await fetch("/api/theaters/" + theater.id, {
+            method: "PUT",
+            headers: await getCsrfHeaders(),
+            body: JSON.stringify({
+              name: name.trim(),
+              location: location.trim(),
+              description: description.trim(),
+            }),
+          });
+
+          if (!response.ok) {
+            throw new Error("Could not update theater.");
+          }
+
+          alert("Theater updated successfully!");
+
+          loadTheaters();
+        } catch (error) {
+          alert(error.message);
+          console.error(error);
+        }
+      }
+
+      async function deleteTheater(id) {
+        if (!confirm("Are you sure you want to delete this theater?")) {
+          return;
+        }
+
+        try {
+          const response = await fetch("/api/theaters/" + id, {
+            method: "DELETE",
+            headers: await getCsrfHeaders(),
+          });
+
+          if (!response.ok) {
+            throw new Error(
+              "Could not delete theater. It may still have movies assigned.",
+            );
+          }
+
+          alert("Theater deleted successfully!");
+
+          loadTheaters();
+        } catch (error) {
+          alert(error.message);
+          console.error(error);
+        }
+      }
+
+      loadMovieDropdown();
+      loadTheaters();
+    </script>
+  </body>
+</html>
