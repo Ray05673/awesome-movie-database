@@ -61,4 +61,9 @@ public class MovieController {
         return movieRepository.save(movie);
     }
 
+    @GetMapping("tmdb/search")
+    public JsonNode searchTmdbMovies(@RequestParam String query) {
+        return tmdbService.searchMoviesJson(query).path("results");
+    }
+
 }

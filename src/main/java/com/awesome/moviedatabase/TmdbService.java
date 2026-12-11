@@ -3,7 +3,6 @@ package com.awesome.moviedatabase;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.io.IOException;
 import java.net.URI;
@@ -12,11 +11,12 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.LocalDate;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Service
 public class TmdbService {
@@ -28,15 +28,15 @@ public class TmdbService {
         private String apiKey;
 
         private final HttpClient client = HttpClient.newHttpClient();
-
         private final ObjectMapper objectMapper = new ObjectMapper();
+        private final MovieRepository movieRepository;
 
-        @Autowired
-        private MovieRepository movieRepository;
+        public TmdbService(MovieRepository movieRepository) {
+                this.movieRepository = movieRepository;
+        }
 
         public String getPopularMovies()
                         throws IOException, InterruptedException {
-
                 return sendRequest("/movie/popular?language=en-US&page=1");
         }
 
@@ -54,42 +54,59 @@ public class TmdbService {
         public JsonNode getMovieDetails(Long tmdbId)
                         throws IOException, InterruptedException {
 
-                String jsonResponse = sendRequest(
-                                "/movie/" + tmdbId + "?language=en-US");
-
-                return objectMapper.readTree(jsonResponse);
+                return objectMapper.readTree(
+                                sendRequest("/movie/" + tmdbId + "?language=en-US"));
         }
 
         public String getMovieDetailsJson(Long tmdbId)
                         throws IOException, InterruptedException {
-
-                String jsonResponse = sendRequest(
-                                "/movie/" + tmdbId + "?language=en-US");
-
-                return jsonResponse;
+                return sendRequest("/movie/" + tmdbId + "?language=en-US");
         }
 
+        // Import a movie, or return it if it already exists.
         public Movie importMovie(Long tmdbId)
                         throws IOException, InterruptedException {
 
-                if (movieRepository.existsByTmdbId(tmdbId)) {
+                return movieRepository.findByTmdbId(tmdbId)
+                                .orElseGet(() -> {
+                                        try {
+                                                return saveTmdbMovie(tmdbId);
+                                        } catch (IOException | InterruptedException e) {
+                                                throw new RuntimeException(
+                                                                "Could not import movie from TMDB.", e);
+                                        }
+                                });
+        }
+
+        private Movie saveTmdbMovie(Long tmdbId)
+                        throws IOException, InterruptedException {
+
+                JsonNode data = getMovieDetails(tmdbId);
+
+                String releaseDateText = data.path("release_date").asText("");
+
+                if (releaseDateText.isBlank()) {
                         throw new IllegalArgumentException(
-                                        "This movie has already been imported.");
+                                        "This movie has no release date in TMDB.");
                 }
 
-                JsonNode movieData = getMovieDetails(tmdbId);
-
                 Movie movie = new Movie();
+
                 movie.setTmdbId(tmdbId);
-                movie.setName(movieData.path("title").asText());
-                movie.setReleaseDate(LocalDate.parse(movieData.path("release_date").asText()));
-                movie.setDescription(movieData.path("overview").asText());
-                movie.setRunTime(movieData.path("runtime").asInt());
-                movie.setPosterPath(movieData.path("poster_path").asText());
-                movie.setGenre(
-                                StreamSupport.stream(movieData.path("genres").spliterator(), false)
-                                                .map(genre -> genre.path("name").asText())
-                                                .collect(Collectors.joining(", ")));
+                movie.setName(data.path("title").asText());
+                movie.setReleaseDate(LocalDate.parse(releaseDateText));
+                movie.setDescription(data.path("overview").asText(""));
+                movie.setRunTime(data.path("runtime").asInt(0));
+
+                String poster = data.path("poster_path").asText("");
+                movie.setPosterPath(poster.isBlank() ? null : poster);
+
+                String genre = StreamSupport
+                                .stream(data.path("genres").spliterator(), false)
+                                .map(g -> g.path("name").asText())
+                                .collect(Collectors.joining(", "));
+
+                movie.setGenre(genre.isBlank() ? "Unknown" : genre);
 
                 return movieRepository.save(movie);
         }
@@ -100,17 +117,30 @@ public class TmdbService {
                 Movie movie = movieRepository.findById(movieId)
                                 .orElseThrow(() -> new IllegalArgumentException("Movie not found."));
 
-                JsonNode movieData = getMovieDetails(tmdbId);
+                JsonNode data = getMovieDetails(tmdbId);
+                String poster = data.path("poster_path").asText("");
 
-                String posterPath = movieData.path("poster_path").asText();
-
-                if (posterPath == null || posterPath.isBlank()) {
-                        throw new IllegalArgumentException("No poster available for this movie.");
+                if (poster.isBlank()) {
+                        throw new IllegalArgumentException(
+                                        "No poster available for this movie.");
                 }
 
-                movie.setPosterPath(posterPath);
-
+                movie.setPosterPath(poster);
                 return movieRepository.save(movie);
+        }
+
+        public JsonNode getMovieCredits(Long tmdbId)
+                        throws IOException, InterruptedException {
+
+                return objectMapper.readTree(
+                                sendRequest("/movie/" + tmdbId + "/credits?language=en-US"));
+        }
+
+        public String getMovieCastJson(Long tmdbId)
+                        throws IOException, InterruptedException {
+
+                JsonNode credits = getMovieCredits(tmdbId);
+                return objectMapper.writeValueAsString(credits.path("cast"));
         }
 
         private String sendRequest(String endpoint)
@@ -134,24 +164,5 @@ public class TmdbService {
                 }
 
                 return response.body();
-        }
-
-        public JsonNode getMovieCredits(Long tmdbId)
-                        throws IOException, InterruptedException {
-
-                String jsonResponse = sendRequest(
-                                "/movie/" + tmdbId + "/credits?language=en-US");
-
-                return objectMapper.readTree(jsonResponse);
-        }
-
-        public String getMovieCastJson(Long tmdbId)
-                        throws IOException, InterruptedException {
-
-                JsonNode credits = getMovieCredits(tmdbId);
-
-                JsonNode cast = credits.path("cast");
-
-                return objectMapper.writeValueAsString(cast);
         }
 }
