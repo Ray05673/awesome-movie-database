@@ -40,6 +40,31 @@ public class MovieListController {
         return listRepository.findByUser_Id(user.getId());
     }
 
+    // Get all publicly visible lists
+    @GetMapping("/public")
+    public List<MovieListEntity> getPublicLists() {
+
+        return listRepository.findAll()
+                .stream()
+                .filter(MovieListEntity::isVisibility)
+                .toList();
+    }
+
+    // View movies in a public list
+    @GetMapping("/public/{listId}/movies")
+    public List<MovieList> getMoviesInPublicList(
+            @PathVariable int listId) {
+
+        MovieListEntity movieList = listRepository.findById(listId)
+                .orElseThrow(() -> new RuntimeException("List not found."));
+
+        if (!movieList.isVisibility()) {
+            throw new RuntimeException("This list is private.");
+        }
+
+        return movieListRepository.findByMovieList_Id(listId);
+    }
+
     // Create a new personalized list
     @PostMapping
     public MovieListEntity createList(
