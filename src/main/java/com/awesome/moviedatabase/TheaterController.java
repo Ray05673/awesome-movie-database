@@ -2,6 +2,7 @@
 package com.awesome.moviedatabase;
 
 import org.springframework.web.bind.annotation.*;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -10,13 +11,16 @@ public class TheaterController {
 
     private final TheaterRepository theaterRepository;
     private final MovieTheaterRepository movieTheaterRepository;
+    private final MovieRepository movieRepository;
 
     public TheaterController(
             TheaterRepository theaterRepository,
-            MovieTheaterRepository movieTheaterRepository) {
+            MovieTheaterRepository movieTheaterRepository,
+            MovieRepository movieRepository) {
 
         this.theaterRepository = theaterRepository;
         this.movieTheaterRepository = movieTheaterRepository;
+        this.movieRepository = movieRepository;
     }
 
     // Get all theaters
@@ -66,5 +70,44 @@ public class TheaterController {
     @GetMapping("/{id}/movies")
     public List<MovieTheater> getTheaterMovies(@PathVariable int id) {
         return movieTheaterRepository.findByTheater_Id(id);
+    }
+
+    // Get all movies for the dropdown
+    @GetMapping("/movies")
+    public List<Movie> getAllMovies() {
+        return movieRepository.findAll();
+    }
+
+    // Assign a movie and showtime to a theater
+    @PostMapping("/assign")
+    public MovieTheater assignMovie(
+            @RequestParam int movieId,
+            @RequestParam int theaterId,
+            @RequestParam String showTime) {
+
+        Movie movie = movieRepository.findById(movieId).orElse(null);
+        Theater theater = theaterRepository.findById(theaterId).orElse(null);
+
+        if (movie == null || theater == null) {
+            throw new RuntimeException("Movie or theater was not found.");
+        }
+
+        LocalDateTime dateTime = LocalDateTime.parse(showTime);
+
+        MovieTheaterID id = new MovieTheaterID(
+                movieId,
+                theaterId,
+                dateTime);
+
+        if (movieTheaterRepository.existsById(id)) {
+            throw new RuntimeException("This movie already has this showtime at this theater.");
+        }
+
+        MovieTheater connection = new MovieTheater(
+                movie,
+                theater,
+                dateTime);
+
+        return movieTheaterRepository.save(connection);
     }
 }
