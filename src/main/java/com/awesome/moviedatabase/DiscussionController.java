@@ -27,27 +27,63 @@ public class DiscussionController {
         this.movieRepository = movieRepository;
     }
 
+    // Response includes the username
+    public record DiscussionResponse(
+            Integer id,
+            String title,
+            LocalDateTime date,
+            String body,
+            Integer userId,
+            Integer movieId,
+            Integer parentDiscussionId,
+            String username) {
+    }
+
+    // Convert discussion into a response with username
+    private DiscussionResponse toResponse(Discussion discussion) {
+
+        String username = userRepository.findById(discussion.getUserId())
+                .map(User::getUserName)
+                .orElse("Unknown User");
+
+        return new DiscussionResponse(
+                discussion.getId(),
+                discussion.getTitle(),
+                discussion.getDate(),
+                discussion.getBody(),
+                discussion.getUserId(),
+                discussion.getMovieId(),
+                discussion.getParentDiscussionId(),
+                username);
+    }
+
     // Get all main discussions for a movie
     @GetMapping("/movie/{movieId}")
-    public List<Discussion> getMovieDiscussions(
+    public List<DiscussionResponse> getMovieDiscussions(
             @PathVariable Integer movieId) {
 
         return discussionRepository
-                .findByMovieIdAndParentDiscussionIdIsNull(movieId);
+                .findByMovieIdAndParentDiscussionIdIsNull(movieId)
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 
     // Get replies to a discussion
     @GetMapping("/{discussionId}/replies")
-    public List<Discussion> getReplies(
+    public List<DiscussionResponse> getReplies(
             @PathVariable Integer discussionId) {
 
         return discussionRepository
-                .findByParentDiscussionId(discussionId);
+                .findByParentDiscussionId(discussionId)
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 
     // Create a new discussion
     @PostMapping
-    public Discussion createDiscussion(
+    public DiscussionResponse createDiscussion(
             @RequestParam Integer movieId,
             @RequestBody Discussion newDiscussion,
             Authentication authentication) {
@@ -76,12 +112,14 @@ public class DiscussionController {
         newDiscussion.setParentDiscussionId(null);
         newDiscussion.setDate(LocalDateTime.now());
 
-        return discussionRepository.save(newDiscussion);
+        Discussion saved = discussionRepository.save(newDiscussion);
+
+        return toResponse(saved);
     }
 
     // Reply to an existing discussion
     @PostMapping("/{discussionId}/replies")
-    public Discussion createReply(
+    public DiscussionResponse createReply(
             @PathVariable Integer discussionId,
             @RequestBody Discussion newReply,
             Authentication authentication) {
@@ -108,6 +146,8 @@ public class DiscussionController {
         newReply.setParentDiscussionId(parent.getId());
         newReply.setDate(LocalDateTime.now());
 
-        return discussionRepository.save(newReply);
+        Discussion saved = discussionRepository.save(newReply);
+
+        return toResponse(saved);
     }
 }
