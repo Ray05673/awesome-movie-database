@@ -299,6 +299,50 @@
       // Run when the page opens
       checkLoginStatus();
       loadLists();
+
+      async function editList(list) {
+        const newName = prompt("Enter the new list name:", list.name);
+
+        if (newName === null) return;
+
+        if (!newName.trim()) {
+          alert("List name cannot be empty.");
+          return;
+        }
+
+        const newDescription = prompt(
+          "Enter the new description:",
+          list.description || "",
+        );
+
+        if (newDescription === null) return;
+
+        const newVisibility = confirm(
+          "Should this list be public? Click OK for Public or Cancel for Private.",
+        );
+
+        try {
+          const response = await fetch(`/api/lists/${list.id}`, {
+            method: "PUT",
+            headers: await getCsrfHeaders(),
+            body: JSON.stringify({
+              name: newName.trim(),
+              description: newDescription,
+              visibility: newVisibility,
+            }),
+          });
+
+          if (!response.ok) {
+            throw new Error("Could not update the list.");
+          }
+
+          alert("List updated successfully!");
+          await loadLists();
+        } catch (error) {
+          alert(error.message);
+          console.error(error);
+        }
+      }
     </script>
   </body>
 </html>
