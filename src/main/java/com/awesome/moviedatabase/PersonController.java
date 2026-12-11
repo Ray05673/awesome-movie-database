@@ -9,9 +9,11 @@ import java.util.List;
 public class PersonController {
 
     private final PersonRepository personRepository;
+    private final MoviePersonRepository moviePersonRepository;
 
-    public PersonController(PersonRepository personRepository) {
+    public PersonController(PersonRepository personRepository, MoviePersonRepository moviePersonRepository) {
         this.personRepository = personRepository;
+        this.moviePersonRepository = moviePersonRepository;
     }
 
     // Get all people
