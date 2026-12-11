@@ -63,21 +63,27 @@ public class TmdbService {
                 return sendRequest("/movie/" + tmdbId + "?language=en-US");
         }
 
-        // Import a movie, or return it if it already exists.
+        // Import a movie or refresh its poster if it already exists.
         public Movie importMovie(Long tmdbId)
                         throws IOException, InterruptedException {
 
-                return movieRepository.findByTmdbId(tmdbId)
-                                .orElseGet(() -> {
-                                        try {
-                                                return saveTmdbMovie(tmdbId);
-                                        } catch (IOException | InterruptedException e) {
-                                                throw new RuntimeException(
-                                                                "Could not import movie from TMDB.", e);
-                                        }
-                                });
+                Movie movie = movieRepository.findByTmdbId(tmdbId).orElse(null);
+
+                if (movie != null) {
+                        String poster = findPosterPath(tmdbId);
+
+                        if (poster != null) {
+                                movie.setPosterPath(poster);
+                                movieRepository.save(movie);
+                        }
+
+                        return movie;
+                }
+
+                return saveTmdbMovie(tmdbId);
         }
 
+        // Save a new movie from TMDB.
         private Movie saveTmdbMovie(Long tmdbId)
                         throws IOException, InterruptedException {
 
@@ -98,8 +104,8 @@ public class TmdbService {
                 movie.setDescription(data.path("overview").asText(""));
                 movie.setRunTime(data.path("runtime").asInt(0));
 
-                String poster = data.path("poster_path").asText("");
-                movie.setPosterPath(poster.isBlank() ? null : poster);
+                String poster = findPosterPath(tmdbId);
+                movie.setPosterPath(poster);
 
                 String genre = StreamSupport
                                 .stream(data.path("genres").spliterator(), false)
@@ -111,21 +117,50 @@ public class TmdbService {
                 return movieRepository.save(movie);
         }
 
+        // Find an available poster from TMDB's poster gallery.
+        private String findPosterPath(Long tmdbId)
+                        throws IOException, InterruptedException {
+
+                JsonNode images = objectMapper.readTree(
+                                sendRequest(
+                                                "/movie/" + tmdbId
+                                                                + "/images?include_image_language=en,null"));
+
+                JsonNode posters = images.path("posters");
+
+                if (posters.isArray()) {
+                        for (JsonNode poster : posters) {
+                                String path = poster.path("file_path").asText("");
+
+                                if (!path.isBlank()) {
+                                        return path;
+                                }
+                        }
+                }
+
+                // Fall back to the poster path from movie details.
+                JsonNode details = getMovieDetails(tmdbId);
+                String fallback = details.path("poster_path").asText("");
+
+                return fallback.isBlank() ? null : fallback;
+        }
+
+        // Update an existing movie's poster.
         public Movie updateMoviePoster(Integer movieId, Long tmdbId)
                         throws IOException, InterruptedException {
 
                 Movie movie = movieRepository.findById(movieId)
                                 .orElseThrow(() -> new IllegalArgumentException("Movie not found."));
 
-                JsonNode data = getMovieDetails(tmdbId);
-                String poster = data.path("poster_path").asText("");
+                String poster = findPosterPath(tmdbId);
 
-                if (poster.isBlank()) {
+                if (poster == null) {
                         throw new IllegalArgumentException(
                                         "No poster available for this movie.");
                 }
 
                 movie.setPosterPath(poster);
+
                 return movieRepository.save(movie);
         }
 
