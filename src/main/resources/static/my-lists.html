@@ -436,6 +436,30 @@
           console.error(error);
         }
       }
+
+      async function addMovieToList(listId, movieId) {
+        try {
+          const response = await fetch(
+            `/api/lists/${listId}/movies/${movieId}`,
+            {
+              method: "POST",
+              headers: await getCsrfHeaders(),
+            },
+          );
+
+          if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(errorText || "Could not add movie.");
+          }
+
+          alert("Movie added to your list successfully!");
+
+          await openList(listId);
+        } catch (error) {
+          alert(error.message);
+          console.error(error);
+        }
+      }
     </script>
   </body>
 </html>
