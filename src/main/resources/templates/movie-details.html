@@ -88,6 +88,30 @@
         margin-top: 12px;
         color: #93c5fd;
       }
+
+      .movie-details-layout {
+        display: flex;
+        gap: 25px;
+        align-items: flex-start;
+      }
+
+      #moviePoster {
+        width: 220px;
+        max-width: 35%;
+        border-radius: 10px;
+        object-fit: cover;
+      }
+
+      @media (max-width: 600px) {
+        .movie-details-layout {
+          flex-direction: column;
+        }
+
+        #moviePoster {
+          max-width: 100%;
+          width: 180px;
+        }
+      }
     </style>
   </head>
 
