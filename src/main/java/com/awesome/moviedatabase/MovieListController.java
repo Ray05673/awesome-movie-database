@@ -12,15 +12,17 @@ public class MovieListController {
     private final MovieListEntityRepository listRepository;
     private final MovieListRepository movieListRepository;
     private final UserRepository userRepository;
+    private final MovieRepository movieRepository;
 
     public MovieListController(
             MovieListEntityRepository listRepository,
             MovieListRepository movieListRepository,
-            UserRepository userRepository) {
-
+            UserRepository userRepository,
+            MovieRepository movieRepository) {
         this.listRepository = listRepository;
         this.movieListRepository = movieListRepository;
         this.userRepository = userRepository;
+        this.movieRepository = movieRepository;
     }
 
     // Get the currently logged-in user
