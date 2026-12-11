@@ -410,11 +410,16 @@
         }
       }
 
-      async function openList(listId) {
+      async function openList(listId, isOwner = true) {
         const container = document.getElementById("listsContainer");
 
         try {
-          const response = await fetch(`/api/lists/${listId}/movies`);
+          // Choose the correct endpoint based on list ownership
+          const url = isOwner
+            ? `/api/lists/${listId}/movies`
+            : `/api/lists/public/${listId}/movies`;
+
+          const response = await fetch(url);
 
           if (!response.ok) {
             throw new Error("Could not load movies in this list.");
@@ -423,29 +428,35 @@
           const movies = await response.json();
 
           container.innerHTML = `
-          <button onclick="loadLists()">Back to My Lists</button>
+            <button onclick="loadLists()">Back to Lists</button>
 
-          <h2>Movies in This List</h2>
+            <h2>Movies in This List</h2>
 
-          <h3>Add a Movie</h3>
+            ${
+              isOwner
+                ? `
+                <h3>Add a Movie</h3>
 
-          <input
-              type="text"
-              id="movieSearchInput"
-              placeholder="Search for a movie..."
-          >
+                <input
+                    type="text"
+                    id="movieSearchInput"
+                    placeholder="Search for a movie..."
+                >
 
-          <button onclick="searchMoviesForList(${listId})">
-              Search Movies
-          </button>
+                <button onclick="searchMoviesForList(${listId})">
+                    Search Movies
+                </button>
 
-          <div id="movieSearchResults"></div>
+                <div id="movieSearchResults"></div>
+                <hr>
+            `
+                : `
+                <p>Public list — view only.</p>
+            `
+            }
 
-          <hr>
-
-          <h3>Movies in Your Collection</h3>
-      
-              `;
+            <h3>Movies in This Collection</h3>
+        `;
 
           if (movies.length === 0) {
             container.innerHTML +=
@@ -465,15 +476,19 @@
             const releaseDate = document.createElement("p");
             releaseDate.textContent = movie.releaseDate || "";
 
-            const removeButton = document.createElement("button");
-            removeButton.textContent = "Remove";
-            removeButton.style.backgroundColor = "#dc2626";
-
-            removeButton.onclick = () => removeMovieFromList(listId, movie.id);
-
             card.appendChild(title);
             card.appendChild(releaseDate);
-            card.appendChild(removeButton);
+
+            // Only the owner can remove movies
+            if (isOwner) {
+              const removeButton = document.createElement("button");
+              removeButton.textContent = "Remove";
+              removeButton.style.backgroundColor = "#dc2626";
+              removeButton.onclick = () =>
+                removeMovieFromList(listId, movie.id);
+
+              card.appendChild(removeButton);
+            }
 
             container.appendChild(card);
           });
@@ -482,7 +497,6 @@
           console.error(error);
         }
       }
-
       async function removeMovieFromList(listId, movieId) {
         const confirmed = confirm(
           "Are you sure you want to remove this movie?",
