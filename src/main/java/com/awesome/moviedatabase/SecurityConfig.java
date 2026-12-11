@@ -34,7 +34,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/reviews").authenticated()
                         .requestMatchers("/", "/index.html", "/register",
                                 "/login", "/api/register", "/api/csrf", "/css/**", "/js/**",
-                                "/images/**", "/movie-details", "/tmdb-details", "/api/auth/status")
+                                "/images/**", "/movie-details", "/tmdb-details", "/people.html", "/api/people/**",
+                                "/api/auth/status")
 
                         .permitAll()
                         .anyRequest().authenticated())
