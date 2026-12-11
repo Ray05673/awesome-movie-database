@@ -2,6 +2,7 @@
 package com.awesome.moviedatabase;
 
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
 import java.util.List;
 
 @RestController
@@ -22,23 +23,28 @@ public class MovieListController {
         this.userRepository = userRepository;
     }
 
-    // Get all lists belonging to a user
-    @GetMapping("/user/{userId}")
-    public List<MovieListEntity> getUserLists(@PathVariable int userId) {
-        return listRepository.findByUser_Id(userId);
+    // Get the currently logged-in user
+    private User getLoggedInUser(Authentication authentication) {
+        return userRepository.findByUserName(authentication.getName())
+                .orElseThrow(() -> new RuntimeException("User not found."));
+    }
+
+    // Get all lists belonging to the logged-in user
+    @GetMapping
+    public List<MovieListEntity> getUserLists(Authentication authentication) {
+
+        User user = getLoggedInUser(authentication);
+
+        return listRepository.findByUser_Id(user.getId());
     }
 
     // Create a new personalized list
     @PostMapping
     public MovieListEntity createList(
-            @RequestParam int userId,
-            @RequestBody MovieListEntity newList) {
+            @RequestBody MovieListEntity newList,
+            Authentication authentication) {
 
-        User user = userRepository.findById(userId).orElse(null);
-
-        if (user == null) {
-            throw new RuntimeException("User was not found.");
-        }
+        User user = getLoggedInUser(authentication);
 
         newList.setUser(user);
 
@@ -49,12 +55,16 @@ public class MovieListController {
     @PutMapping("/{id}")
     public MovieListEntity updateList(
             @PathVariable int id,
-            @RequestBody MovieListEntity updatedList) {
+            @RequestBody MovieListEntity updatedList,
+            Authentication authentication) {
 
-        MovieListEntity list = listRepository.findById(id).orElse(null);
+        User user = getLoggedInUser(authentication);
 
-        if (list == null) {
-            return null;
+        MovieListEntity list = listRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("List not found."));
+
+        if (!list.getUser().getId().equals(user.getId())) {
+            throw new RuntimeException("You cannot edit this list.");
         }
 
         list.setName(updatedList.getName());
@@ -66,12 +76,23 @@ public class MovieListController {
 
     // Delete a list
     @DeleteMapping("/{id}")
-    public void deleteList(@PathVariable int id) {
+    public void deleteList(
+            @PathVariable int id,
+            Authentication authentication) {
+
+        User user = getLoggedInUser(authentication);
+
+        MovieListEntity list = listRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("List not found."));
+
+        if (!list.getUser().getId().equals(user.getId())) {
+            throw new RuntimeException("You cannot delete this list.");
+        }
 
         List<MovieList> movies = movieListRepository.findByMovieList_Id(id);
 
         movieListRepository.deleteAll(movies);
 
-        listRepository.deleteById(id);
+        listRepository.delete(list);
     }
 }
