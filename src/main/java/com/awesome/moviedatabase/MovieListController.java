@@ -19,6 +19,7 @@ public class MovieListController {
             MovieListRepository movieListRepository,
             UserRepository userRepository,
             MovieRepository movieRepository) {
+
         this.listRepository = listRepository;
         this.movieListRepository = movieListRepository;
         this.userRepository = userRepository;
@@ -44,13 +45,10 @@ public class MovieListController {
     @GetMapping("/public")
     public List<MovieListEntity> getPublicLists() {
 
-        return listRepository.findAll()
-                .stream()
-                .filter(MovieListEntity::isVisibility)
-                .toList();
+        return listRepository.findByVisibilityTrue();
     }
 
-    // View movies in a public list
+    // View movies inside a public list
     @GetMapping("/public/{listId}/movies")
     public List<MovieList> getMoviesInPublicList(
             @PathVariable int listId) {
@@ -123,7 +121,7 @@ public class MovieListController {
         listRepository.delete(list);
     }
 
-    // Add a movie to a personalized list
+    // Add a movie to your own personalized list
     @PostMapping("/{listId}/movies/{movieId}")
     public MovieList addMovieToList(
             @PathVariable int listId,
@@ -153,7 +151,7 @@ public class MovieListController {
         return movieListRepository.save(movieEntry);
     }
 
-    // View all movies in a personalized list
+    // View movies in your own list
     @GetMapping("/{listId}/movies")
     public List<MovieList> getMoviesInList(
             @PathVariable int listId,
@@ -171,7 +169,7 @@ public class MovieListController {
         return movieListRepository.findByMovieList_Id(listId);
     }
 
-    // Remove a movie from a personalized list
+    // Remove a movie from your own list
     @DeleteMapping("/{listId}/movies/{movieId}")
     public void removeMovieFromList(
             @PathVariable int listId,
@@ -195,5 +193,4 @@ public class MovieListController {
 
         movieListRepository.deleteById(movieListID);
     }
-
 }
