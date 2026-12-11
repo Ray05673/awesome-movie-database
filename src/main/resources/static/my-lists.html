@@ -230,6 +230,10 @@
             const title = document.createElement("h3");
             title.textContent = list.name;
 
+            title.style.cursor = "pointer";
+            title.style.color = "#1e3a8a";
+            title.onclick = () => openList(list.id);
+
             const description = document.createElement("p");
             description.textContent =
               list.description || "No description provided.";
