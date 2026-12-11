@@ -95,4 +95,35 @@ public class MovieListController {
 
         listRepository.delete(list);
     }
+
+    // Add a movie to a personalized list
+    @PostMapping("/{listId}/movies/{movieId}")
+    public MovieList addMovieToList(
+            @PathVariable int listId,
+            @PathVariable int movieId,
+            Authentication authentication) {
+
+        User user = getLoggedInUser(authentication);
+
+        MovieListEntity movieList = listRepository.findById(listId)
+                .orElseThrow(() -> new RuntimeException("List not found."));
+
+        if (!movieList.getUser().getId().equals(user.getId())) {
+            throw new RuntimeException("You cannot modify this list.");
+        }
+
+        Movie movie = movieRepository.findById(movieId)
+                .orElseThrow(() -> new RuntimeException("Movie not found."));
+
+        MovieListID movieListID = new MovieListID(movieId, listId);
+
+        if (movieListRepository.existsById(movieListID)) {
+            throw new RuntimeException("This movie is already in the list.");
+        }
+
+        MovieList movieEntry = new MovieList(movie, movieList);
+
+        return movieListRepository.save(movieEntry);
+    }
+
 }
