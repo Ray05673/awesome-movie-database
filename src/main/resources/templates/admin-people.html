@@ -141,6 +141,33 @@
     <div class="section">
       <h2>Search People</h2>
 
+      <div class="section">
+        <h2>Assign Movie Credits</h2>
+
+        <form id="addCreditForm">
+          <label for="creditPerson">Select Person</label>
+          <select id="creditPerson" required>
+            <option value="">Choose a person</option>
+          </select>
+
+          <label for="creditMovie">Select Movie</label>
+          <select id="creditMovie" required>
+            <option value="">Choose a movie</option>
+          </select>
+
+          <label for="relation">Contribution</label>
+          <select id="relation" required>
+            <option value="">Select contribution</option>
+            <option value="Actor">Actor</option>
+            <option value="Director">Director</option>
+            <option value="Writer">Writer</option>
+            <option value="Producer">Producer</option>
+          </select>
+
+          <button type="submit">Add Credit</button>
+        </form>
+      </div>
+
       <input
         type="text"
         id="personSearch"
