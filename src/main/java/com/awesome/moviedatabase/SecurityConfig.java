@@ -33,6 +33,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/people/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/people/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/people/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/streaming-services/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/streaming-services/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/streaming-services/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/reviews/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/reviews").authenticated()
                         .requestMatchers("/", "/index.html", "/register",
