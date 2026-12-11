@@ -61,8 +61,17 @@ public class TheaterController {
     }
 
     // Delete a theater
+
     @DeleteMapping("/{id}")
     public void deleteTheater(@PathVariable int id) {
+
+        // Find all movies and showtimes assigned to this theater
+        List<MovieTheater> showtimes = movieTheaterRepository.findByTheater_Id(id);
+
+        // Remove the theater's movie-showtime records
+        movieTheaterRepository.deleteAll(showtimes);
+
+        // Delete the theater
         theaterRepository.deleteById(id);
     }
 
