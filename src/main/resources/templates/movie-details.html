@@ -147,6 +147,46 @@
       </section>
     </div>
 
+    <hr style="margin-top: 40px; border-color: #444" />
+
+    <section class="review-section">
+      <h2>Movie Discussions</h2>
+
+      <p id="discussionLoginMessage" style="display: none">
+        Please <a href="/login" style="color: #60a5fa">log in</a> or
+        <a href="/register" style="color: #60a5fa">register</a>
+        to participate in discussions.
+      </p>
+
+      <div class="review-form" id="discussionFormContainer">
+        <h3>Start a Discussion</h3>
+
+        <form id="discussionForm">
+          <label for="discussionTitle">Discussion Title</label>
+          <input
+            type="text"
+            id="discussionTitle"
+            placeholder="What would you like to discuss?"
+            required
+          />
+
+          <label for="discussionBody">Your Message</label>
+          <textarea
+            id="discussionBody"
+            placeholder="Share your thoughts about this movie..."
+            required
+          ></textarea>
+
+          <button type="submit">Post Discussion</button>
+
+          <p id="discussionMessage" class="message"></p>
+        </form>
+      </div>
+
+      <h3>Community Discussions</h3>
+      <div id="discussionsList">Loading discussions...</div>
+    </section>
+
     <script>
       const movieId = new URLSearchParams(window.location.search).get("id");
 
