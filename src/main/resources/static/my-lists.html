@@ -370,6 +370,52 @@
           console.error(error);
         }
       }
+
+      async function openList(listId) {
+        const container = document.getElementById("listsContainer");
+
+        try {
+          const response = await fetch(`/api/lists/${listId}/movies`);
+
+          if (!response.ok) {
+            throw new Error("Could not load movies in this list.");
+          }
+
+          const movies = await response.json();
+
+          container.innerHTML = `
+            <button onclick="loadLists()">Back to My Lists</button>
+            <h2>Movies in This List</h2>
+        `;
+
+          if (movies.length === 0) {
+            container.innerHTML +=
+              "<p>This list doesn't have any movies yet.</p>";
+            return;
+          }
+
+          movies.forEach((entry) => {
+            const movie = entry.movie;
+
+            const card = document.createElement("div");
+            card.className = "list-card";
+
+            const title = document.createElement("h3");
+            title.textContent = movie.name;
+
+            const releaseDate = document.createElement("p");
+            releaseDate.textContent = movie.releaseDate || "";
+
+            card.appendChild(title);
+            card.appendChild(releaseDate);
+
+            container.appendChild(card);
+          });
+        } catch (error) {
+          container.textContent = error.message;
+          console.error(error);
+        }
+      }
     </script>
   </body>
 </html>
