@@ -384,9 +384,29 @@
           const movies = await response.json();
 
           container.innerHTML = `
-            <button onclick="loadLists()">Back to My Lists</button>
-            <h2>Movies in This List</h2>
-        `;
+          <button onclick="loadLists()">Back to My Lists</button>
+
+          <h2>Movies in This List</h2>
+
+          <h3>Add a Movie</h3>
+
+          <input
+              type="text"
+              id="movieSearchInput"
+              placeholder="Search for a movie..."
+          >
+
+          <button onclick="searchMoviesForList(${listId})">
+              Search Movies
+          </button>
+
+          <div id="movieSearchResults"></div>
+
+          <hr>
+
+          <h3>Movies in Your Collection</h3>
+      
+              `;
 
           if (movies.length === 0) {
             container.innerHTML +=
