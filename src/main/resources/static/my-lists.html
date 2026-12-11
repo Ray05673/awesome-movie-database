@@ -204,65 +204,104 @@
 
       // Load the logged-in user's personalized lists
 
+      // Load the user's lists and publicly shared lists
       async function loadLists() {
         const container = document.getElementById("listsContainer");
 
         try {
-          const response = await fetch("/api/lists");
+          const [myResponse, publicResponse] = await Promise.all([
+            fetch("/api/lists"),
+            fetch("/api/lists/public"),
+          ]);
 
-          if (!response.ok) {
-            throw new Error("Could not load your lists.");
+          if (!myResponse.ok || !publicResponse.ok) {
+            throw new Error("Could not load lists.");
           }
 
-          const lists = await response.json();
+          const myLists = await myResponse.json();
+          const publicLists = await publicResponse.json();
 
           container.innerHTML = "";
 
-          if (lists.length === 0) {
-            container.textContent = "You haven't created any lists yet.";
-            return;
+          // Display the user's own lists
+          const myHeading = document.createElement("h3");
+          myHeading.textContent = "Your Lists";
+          container.appendChild(myHeading);
+
+          if (myLists.length === 0) {
+            const message = document.createElement("p");
+            message.textContent = "You haven't created any lists yet.";
+            container.appendChild(message);
           }
 
-          lists.forEach((list) => {
-            const card = document.createElement("div");
-            card.className = "list-card";
+          myLists.forEach((list) => {
+            createListCard(list, true, container);
+          });
 
-            const title = document.createElement("h3");
-            title.textContent = list.name;
+          // Display public lists created by other users
+          const publicHeading = document.createElement("h3");
+          publicHeading.textContent = "Public Lists";
+          container.appendChild(publicHeading);
 
-            title.style.cursor = "pointer";
-            title.style.color = "#1e3a8a";
-            title.onclick = () => openList(list.id);
+          const myListIds = myLists.map((list) => list.id);
+          const otherPublicLists = publicLists.filter(
+            (list) => !myListIds.includes(list.id),
+          );
 
-            const description = document.createElement("p");
-            description.textContent =
-              list.description || "No description provided.";
+          if (otherPublicLists.length === 0) {
+            const message = document.createElement("p");
+            message.textContent =
+              "There are no public lists from other users yet.";
+            container.appendChild(message);
+          }
 
-            const visibility = document.createElement("p");
-            visibility.textContent = list.visibility ? "Public" : "Private";
-
-            const editButton = document.createElement("button");
-            editButton.textContent = "Edit";
-            editButton.onclick = () => editList(list);
-
-            const deleteButton = document.createElement("button");
-            deleteButton.textContent = "Delete";
-            deleteButton.style.backgroundColor = "#dc2626";
-            deleteButton.style.marginLeft = "10px";
-            deleteButton.onclick = () => deleteList(list.id);
-
-            card.appendChild(title);
-            card.appendChild(description);
-            card.appendChild(visibility);
-            card.appendChild(editButton);
-            card.appendChild(deleteButton);
-
-            container.appendChild(card);
+          otherPublicLists.forEach((list) => {
+            createListCard(list, false, container);
           });
         } catch (error) {
           container.textContent = error.message;
           console.error(error);
         }
+      }
+
+      // Create a card for a list
+      function createListCard(list, isOwner, container) {
+        const card = document.createElement("div");
+        card.className = "list-card";
+
+        const title = document.createElement("h3");
+        title.textContent = list.name;
+        title.style.cursor = "pointer";
+        title.style.color = "#1e3a8a";
+        title.onclick = () => openList(list.id, isOwner);
+
+        const description = document.createElement("p");
+        description.textContent =
+          list.description || "No description provided.";
+
+        const visibility = document.createElement("p");
+        visibility.textContent = list.visibility ? "Public" : "Private";
+
+        card.appendChild(title);
+        card.appendChild(description);
+        card.appendChild(visibility);
+
+        if (isOwner) {
+          const editButton = document.createElement("button");
+          editButton.textContent = "Edit";
+          editButton.onclick = () => editList(list);
+
+          const deleteButton = document.createElement("button");
+          deleteButton.textContent = "Delete";
+          deleteButton.style.backgroundColor = "#dc2626";
+          deleteButton.style.marginLeft = "10px";
+          deleteButton.onclick = () => deleteList(list.id);
+
+          card.appendChild(editButton);
+          card.appendChild(deleteButton);
+        }
+
+        container.appendChild(card);
       }
 
       // Check whether the user is logged in
