@@ -109,7 +109,15 @@
             const movie = document.createElement("div");
             movie.className = "movie";
 
-            movie.textContent = credit.movie.name + " - " + credit.relation;
+            const movieLink = document.createElement("a");
+            movieLink.href = "/movie-details.html?id=" + credit.movie.id;
+            movieLink.textContent = credit.movie.name;
+
+            const relation = document.createElement("span");
+            relation.textContent = " - " + credit.relation;
+
+            movie.appendChild(movieLink);
+            movie.appendChild(relation);
 
             movieList.appendChild(movie);
           });
