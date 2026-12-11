@@ -146,4 +146,29 @@ public class MovieListController {
         return movieListRepository.findByMovieList_Id(listId);
     }
 
+    // Remove a movie from a personalized list
+    @DeleteMapping("/{listId}/movies/{movieId}")
+    public void removeMovieFromList(
+            @PathVariable int listId,
+            @PathVariable int movieId,
+            Authentication authentication) {
+
+        User user = getLoggedInUser(authentication);
+
+        MovieListEntity movieList = listRepository.findById(listId)
+                .orElseThrow(() -> new RuntimeException("List not found."));
+
+        if (!movieList.getUser().getId().equals(user.getId())) {
+            throw new RuntimeException("You cannot modify this list.");
+        }
+
+        MovieListID movieListID = new MovieListID(movieId, listId);
+
+        if (!movieListRepository.existsById(movieListID)) {
+            throw new RuntimeException("Movie is not in this list.");
+        }
+
+        movieListRepository.deleteById(movieListID);
+    }
+
 }
