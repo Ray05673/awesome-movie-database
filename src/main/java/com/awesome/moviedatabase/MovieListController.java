@@ -128,4 +128,22 @@ public class MovieListController {
         return movieListRepository.save(movieEntry);
     }
 
+    // View all movies in a personalized list
+    @GetMapping("/{listId}/movies")
+    public List<MovieList> getMoviesInList(
+            @PathVariable int listId,
+            Authentication authentication) {
+
+        User user = getLoggedInUser(authentication);
+
+        MovieListEntity movieList = listRepository.findById(listId)
+                .orElseThrow(() -> new RuntimeException("List not found."));
+
+        if (!movieList.getUser().getId().equals(user.getId())) {
+            throw new RuntimeException("You cannot view this list.");
+        }
+
+        return movieListRepository.findByMovieList_Id(listId);
+    }
+
 }
