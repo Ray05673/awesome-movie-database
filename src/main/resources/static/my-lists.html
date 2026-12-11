@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Lists | Awesome Movie Database</title>
+
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f4;
+        color: #222;
+      }
+
+      header {
+        background-color: #172554;
+        color: white;
+        padding: 25px;
+        text-align: center;
+      }
+
+      nav {
+        background-color: #1e3a8a;
+        padding: 15px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 20px;
+      }
+
+      nav a {
+        color: white;
+        text-decoration: none;
+      }
+
+      #accountNavigation {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      main {
+        padding: 30px;
+        max-width: 1100px;
+        margin: auto;
+      }
+
+      .list-card {
+        background: white;
+        padding: 20px;
+        margin: 15px 0;
+        border-radius: 8px;
+      }
+
+      button {
+        padding: 12px 20px;
+        background-color: #1e3a8a;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+
+      input,
+      textarea {
+        display: block;
+        width: 100%;
+        max-width: 450px;
+        padding: 12px;
+        margin: 10px 0;
+        box-sizing: border-box;
+      }
+
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <h1>Awesome Movie Database</h1>
+      <p>Discover and organize your favorite movies</p>
+    </header>
+
+    <nav>
+      <a href="/">Home</a>
+      <a href="/#movies">Movies</a>
+      <a href="/people.html">People</a>
+      <a href="/my-lists.html">Lists</a>
+
+      <div id="accountNavigation">
+        <a href="/login" id="loginLink">Login</a>
+        <a href="/register" id="registerLink">Register</a>
+        <button id="logoutButton" onclick="logoutUser()" hidden>Logout</button>
+      </div>
+    </nav>
+
+    <main>
+      <h2>My Personalized Lists</h2>
+
+      <p>Create collections of your favorite movies and keep them organized.</p>
+
+      <button onclick="showCreateForm()">Create New List</button>
+
+      <div id="createListForm" class="hidden">
+        <h3>Create a New List</h3>
+
+        <input type="text" id="listName" placeholder="List name" />
+
+        <textarea
+          id="listDescription"
+          placeholder="Describe your list"
+        ></textarea>
+
+        <label>
+          <input type="checkbox" id="listVisibility" />
+          Make this list public
+        </label>
+
+        <br /><br />
+
+        <button onclick="createList()">Save List</button>
+        <button onclick="hideCreateForm()">Cancel</button>
+
+        <p id="createMessage"></p>
+      </div>
+
+      <h3>Your Lists</h3>
+
+      <div id="listsContainer">Loading your lists...</div>
+    </main>
+  </body>
+</html>
