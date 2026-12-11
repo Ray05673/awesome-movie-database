@@ -42,7 +42,7 @@ public class SecurityConfig {
                                 "/login", "/api/register", "/api/csrf", "/css/**", "/js/**",
                                 "/images/**", "/movie-details", "/tmdb-details",
                                 "/people.html", "/person-details.html",
-                                "/api/people/**", "/api/auth/status")
+                                "/api/people/**", "/api/streaming-services/**", "/api/auth/status")
                         .permitAll()
                         .anyRequest().authenticated())
                 .formLogin(form -> form
