@@ -178,5 +178,21 @@
 
       loadPeople();
     </script>
+    <script>
+      async function checkLoginStatus() {
+        try {
+          const response = await fetch("/api/auth/status");
+          const loggedIn = await response.json();
+
+          document.getElementById("loginLink").hidden = loggedIn;
+          document.getElementById("registerLink").hidden = loggedIn;
+          document.getElementById("logoutButton").hidden = !loggedIn;
+        } catch (error) {
+          console.error("Could not check login status:", error);
+        }
+      }
+
+      checkLoginStatus();
+    </script>
   </body>
 </html>
