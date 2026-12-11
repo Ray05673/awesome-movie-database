@@ -42,6 +42,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/theaters/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/reviews/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/reviews").authenticated()
+                        // Allow everyone to read movie discussions
+                        .requestMatchers(HttpMethod.GET, "/api/discussions/**").permitAll()
+
+                        // Require login to create discussions and replies
+                        .requestMatchers(HttpMethod.POST, "/api/discussions/**").authenticated()
                         .requestMatchers("/", "/index.html", "/register",
                                 "/login", "/api/register", "/api/csrf", "/css/**", "/js/**",
                                 "/images/**", "/movie-details", "/tmdb-details",
