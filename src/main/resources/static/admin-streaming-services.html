@@ -179,15 +179,18 @@
     </div>
 
     <script>
-      function getCsrfHeaders() {
-        const token = document.querySelector('meta[name="_csrf"]').content;
-        const header = document.querySelector(
-          'meta[name="_csrf_header"]',
-        ).content;
+      async function getCsrfHeaders() {
+        const response = await fetch("/api/csrf");
+
+        if (!response.ok) {
+          throw new Error("Could not retrieve CSRF token.");
+        }
+
+        const csrf = await response.json();
 
         return {
           "Content-Type": "application/json",
-          [header]: token,
+          [csrf.headerName]: csrf.token,
         };
       }
 
@@ -333,7 +336,7 @@
           try {
             const response = await fetch("/api/streaming-services", {
               method: "POST",
-              headers: getCsrfHeaders(),
+              headers: await getCsrfHeaders(),
               body: JSON.stringify(service),
             });
 
@@ -418,7 +421,7 @@
                 encodeURIComponent(serviceId),
               {
                 method: "POST",
-                headers: getCsrfHeaders(),
+                headers: await getCsrfHeaders(),
               },
             );
 
@@ -463,7 +466,7 @@
             "/api/streaming-services/" + service.id,
             {
               method: "PUT",
-              headers: getCsrfHeaders(),
+              headers: await getCsrfHeaders(),
               body: JSON.stringify({
                 name: name.trim(),
                 companyOwner: companyOwner.trim(),
@@ -495,7 +498,7 @@
         try {
           const response = await fetch("/api/streaming-services/" + id, {
             method: "DELETE",
-            headers: getCsrfHeaders(),
+            headers: await getCsrfHeaders(),
           });
 
           if (!response.ok) {
