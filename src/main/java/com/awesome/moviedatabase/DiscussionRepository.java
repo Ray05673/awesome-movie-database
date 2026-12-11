@@ -11,7 +11,7 @@ public interface DiscussionRepository
     List<Discussion> findByMovie_IdAndParentDiscussionIsNull(int movieId);
 
     // Find all replies to a discussion
-    List<Discussion> findByParentDiscussion_Id(int discussionId);
+    List<Discussion> findByParentDiscussionId(int discussionId);
 
     // Find all discussions created by a user
     List<Discussion> findByUser_Id(int userId);
