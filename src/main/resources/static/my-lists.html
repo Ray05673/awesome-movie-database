@@ -426,8 +426,15 @@
             const releaseDate = document.createElement("p");
             releaseDate.textContent = movie.releaseDate || "";
 
+            const removeButton = document.createElement("button");
+            removeButton.textContent = "Remove";
+            removeButton.style.backgroundColor = "#dc2626";
+
+            removeButton.onclick = () => removeMovieFromList(listId, movie.id);
+
             card.appendChild(title);
             card.appendChild(releaseDate);
+            card.appendChild(removeButton);
 
             container.appendChild(card);
           });
