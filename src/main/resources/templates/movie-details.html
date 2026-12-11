@@ -190,6 +190,223 @@
     <script>
       const movieId = new URLSearchParams(window.location.search).get("id");
 
+      // Load all discussions for the current movie
+      async function loadDiscussions() {
+        const container = document.getElementById("discussionsList");
+
+        try {
+          const response = await fetch(`/api/discussions/movie/${movieId}`);
+
+          if (!response.ok) {
+            throw new Error("Could not load discussions.");
+          }
+
+          const discussions = await response.json();
+
+          container.innerHTML = "";
+
+          if (discussions.length === 0) {
+            container.textContent =
+              "No discussions yet. Start the conversation!";
+            return;
+          }
+
+          for (const discussion of discussions) {
+            const card = document.createElement("div");
+            card.className = "review-card";
+
+            const title = document.createElement("h3");
+            title.textContent = discussion.title;
+
+            const username = document.createElement("p");
+            username.textContent = "User ID: " + discussion.userId;
+
+            const date = document.createElement("p");
+            date.textContent = discussion.date
+              ? new Date(discussion.date).toLocaleString()
+              : "";
+
+            const body = document.createElement("p");
+            body.textContent = discussion.body;
+
+            const replyButton = document.createElement("button");
+            replyButton.textContent = "Reply";
+            replyButton.onclick = () => showReplyForm(discussion.id, card);
+
+            const repliesContainer = document.createElement("div");
+            repliesContainer.style.marginLeft = "25px";
+            repliesContainer.style.marginTop = "15px";
+
+            card.append(
+              title,
+              username,
+              date,
+              body,
+              replyButton,
+              repliesContainer,
+            );
+
+            container.appendChild(card);
+
+            await loadReplies(discussion.id, repliesContainer);
+          }
+        } catch (error) {
+          container.textContent = error.message;
+          console.error(error);
+        }
+      }
+
+      // Load replies belonging to a discussion
+      async function loadReplies(discussionId, container) {
+        try {
+          const response = await fetch(
+            `/api/discussions/${discussionId}/replies`,
+          );
+
+          if (!response.ok) {
+            throw new Error("Could not load replies.");
+          }
+
+          const replies = await response.json();
+
+          container.innerHTML = "";
+
+          replies.forEach((reply) => {
+            const replyCard = document.createElement("div");
+            replyCard.className = "review-card";
+
+            replyCard.style.backgroundColor = "#333";
+
+            const username = document.createElement("p");
+            username.textContent = "User ID: " + reply.userId;
+
+            const date = document.createElement("p");
+            date.textContent = reply.date
+              ? new Date(reply.date).toLocaleString()
+              : "";
+
+            const message = document.createElement("p");
+            message.textContent = reply.body;
+
+            replyCard.append(username, date, message);
+            container.appendChild(replyCard);
+          });
+        } catch (error) {
+          console.error(error);
+        }
+      }
+
+      // Display a form for replying
+      function showReplyForm(discussionId, card) {
+        if (document.getElementById("replyForm")) {
+          return;
+        }
+
+        const form = document.createElement("form");
+        form.id = "replyForm";
+
+        const textarea = document.createElement("textarea");
+        textarea.placeholder = "Write your reply...";
+        textarea.required = true;
+
+        const button = document.createElement("button");
+        button.textContent = "Post Reply";
+
+        form.append(textarea, button);
+
+        card.appendChild(form);
+
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+
+          try {
+            const csrfResponse = await fetch("/api/csrf");
+            const csrf = await csrfResponse.json();
+
+            const response = await fetch(
+              `/api/discussions/${discussionId}/replies`,
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  [csrf.headerName]: csrf.token,
+                },
+                body: JSON.stringify({
+                  title: "Reply",
+                  body: textarea.value,
+                }),
+              },
+            );
+
+            if (!response.ok) {
+              throw new Error("Could not post reply. Are you logged in?");
+            }
+
+            await loadDiscussions();
+          } catch (error) {
+            alert(error.message);
+          }
+        });
+      }
+
+      // Submit a new discussion
+      document
+        .getElementById("discussionForm")
+        .addEventListener("submit", async function (event) {
+          event.preventDefault();
+
+          const message = document.getElementById("discussionMessage");
+          message.textContent = "Posting discussion...";
+
+          try {
+            const csrfResponse = await fetch("/api/csrf");
+            const csrf = await csrfResponse.json();
+
+            const response = await fetch(
+              `/api/discussions?movieId=${movieId}`,
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  [csrf.headerName]: csrf.token,
+                },
+                body: JSON.stringify({
+                  title: document.getElementById("discussionTitle").value,
+                  body: document.getElementById("discussionBody").value,
+                }),
+              },
+            );
+
+            if (!response.ok) {
+              throw new Error("Could not post discussion. Are you logged in?");
+            }
+
+            message.textContent = "Discussion posted successfully!";
+
+            document.getElementById("discussionForm").reset();
+
+            await loadDiscussions();
+          } catch (error) {
+            message.textContent = error.message;
+          }
+        });
+
+      // Check whether the user can participate in discussions
+      async function checkDiscussionAccess() {
+        try {
+          const response = await fetch("/api/auth/status");
+          const loggedIn = await response.json();
+
+          document.getElementById("discussionFormContainer").style.display =
+            loggedIn ? "block" : "none";
+
+          document.getElementById("discussionLoginMessage").style.display =
+            loggedIn ? "none" : "block";
+        } catch (error) {
+          console.error("Could not check discussion access:", error);
+        }
+      }
+
       async function loadMovie() {
         if (!movieId) {
           document.getElementById("movieName").textContent =
@@ -338,6 +555,8 @@
       loadMovie();
       loadReviews();
       checkReviewAccess();
+      loadDiscussions();
+      checkDiscussionAccess();
     </script>
   </body>
 </html>
