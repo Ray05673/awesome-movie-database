@@ -9,4 +9,6 @@ public interface MovieListEntityRepository
 
     List<MovieListEntity> findByUser_Id(int userId);
 
+    List<MovieListEntity> findByVisibilityTrue();
+
 }
