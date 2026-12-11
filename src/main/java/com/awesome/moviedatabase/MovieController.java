@@ -44,6 +44,22 @@ public class MovieController {
         return tmdbService.importMovie(tmdbId);
     }
 
+    // Refresh an existing movie's poster from TMDB
+    @PostMapping("/{id}/update-poster")
+    public Movie updateMoviePoster(@PathVariable Integer id)
+            throws IOException, InterruptedException {
+
+        Movie movie = movieRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Movie not found."));
+
+        if (movie.getTmdbId() == null) {
+            throw new IllegalArgumentException(
+                    "This movie does not have a TMDB ID.");
+        }
+
+        return tmdbService.updateMoviePoster(id, movie.getTmdbId());
+    }
+
     @GetMapping
     public List<Movie> getAllMovies() {
         return movieRepository.findAll();
