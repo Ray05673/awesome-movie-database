@@ -29,14 +29,11 @@ public class MovieController {
     }
 
     // Search all matching movies through TMDB
-    @GetMapping("/tmdb/search")
-    public JsonNode searchTmdb(@RequestParam String query)
+    @GetMapping(value = "/tmdb/search", produces = "application/json")
+    public String searchTmdb(@RequestParam String query)
             throws IOException, InterruptedException {
 
-        JsonNode results = new com.fasterxml.jackson.databind.ObjectMapper()
-                .readTree(tmdbService.searchMovies(query));
-
-        return results.path("results");
+        return tmdbService.searchMovies(query);
     }
 
     // Import a TMDB movie or return it if already imported
