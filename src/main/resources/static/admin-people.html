@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage People | Awesome Movie Database</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        background: #141414;
+        color: white;
+        margin: 0;
+        padding: 30px;
+      }
+
+      h1 {
+        color: #e50914;
+      }
+
+      .section {
+        background: #222;
+        padding: 25px;
+        margin-top: 25px;
+        border-radius: 8px;
+      }
+
+      input,
+      select,
+      textarea {
+        display: block;
+        width: 100%;
+        max-width: 500px;
+        padding: 10px;
+        margin: 8px 0 18px;
+        border: 1px solid #555;
+        border-radius: 4px;
+      }
+
+      textarea {
+        min-height: 120px;
+      }
+
+      button {
+        padding: 10px 16px;
+        cursor: pointer;
+        border: none;
+        border-radius: 4px;
+        background: #23418c;
+        color: white;
+        margin-right: 8px;
+      }
+
+      button:hover {
+        background: #192750;
+      }
+
+      .delete-button {
+        background: #e50914;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        background: #222;
+      }
+
+      th,
+      td {
+        padding: 12px;
+        border-bottom: 1px solid #444;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        background: #333;
+      }
+
+      a {
+        color: white;
+      }
+
+      .back-link {
+        display: inline-block;
+        margin-bottom: 20px;
+      }
+
+      .movie-list {
+        min-width: 160px;
+      }
+    </style>
+  </head>
+
+  <meta name="_csrf" th:content="${_csrf.token}" />
+  <meta name="_csrf_header" th:content="${_csrf.headerName}" />
+
+  <body>
+    <a class="back-link" href="/admin/dashboard">← Back to Dashboard</a>
+
+    <h1>People Management</h1>
+    <p>
+      Add and manage actors, directors, producers, and other movie contributors.
+    </p>
+
+    <div class="section">
+      <h2>Add a Person</h2>
+
+      <form id="addPersonForm">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" required maxlength="100" />
+
+        <label for="gender">Gender</label>
+        <select id="gender">
+          <option value="">Select gender</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Non-binary">Non-binary</option>
+          <option value="Other">Other</option>
+          <option value="Not specified">Not specified</option>
+        </select>
+
+        <label for="birthDate">Birth Date</label>
+        <input type="date" id="birthDate" />
+
+        <label for="birthPlace">Birthplace</label>
+        <input type="text" id="birthPlace" maxlength="100" />
+
+        <label for="biography">Biography</label>
+        <textarea id="biography" required></textarea>
+
+        <button type="submit">Add Person</button>
+      </form>
+    </div>
+
+    <div class="section">
+      <h2>Search People</h2>
+
+      <input
+        type="text"
+        id="personSearch"
+        placeholder="Search by person's name..."
+      />
+
+      <button type="button" onclick="searchPeople()">Search</button>
+      <button type="button" onclick="loadPeople()">Show All</button>
+    </div>
+
+    <div class="section">
+      <h2>People in Database</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Birthplace</th>
+            <th>Birth Date</th>
+            <th>Associated Movies</th>
+          </tr>
+        </thead>
+
+        <tbody id="peopleTable">
+          <tr>
+            <td colspan="5">Loading people...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <script>
+      async function loadPeople() {
+        const table = document.getElementById("peopleTable");
+
+        try {
+          const response = await fetch("/api/people");
+
+          if (!response.ok) {
+            throw new Error("Could not load people.");
+          }
+
+          const people = await response.json();
+
+          displayPeople(people);
+        } catch (error) {
+          table.innerHTML =
+            '<tr><td colspan="5">Error loading people.</td></tr>';
+
+          console.error(error);
+        }
+      }
+
+      function displayPeople(people) {
+        const table = document.getElementById("peopleTable");
+
+        table.innerHTML = "";
+
+        if (people.length === 0) {
+          table.innerHTML = '<tr><td colspan="5">No people found.</td></tr>';
+          return;
+        }
+
+        people.forEach((person) => {
+          const row = document.createElement("tr");
+
+          const values = [
+            person.id,
+            person.name,
+            person.birthPlace || "Not provided",
+            person.birthDate || "Not provided",
+          ];
+
+          values.forEach((value) => {
+            const cell = document.createElement("td");
+            cell.textContent = value ?? "";
+            row.appendChild(cell);
+          });
+
+          const movieCell = document.createElement("td");
+          movieCell.className = "movie-list";
+          movieCell.textContent = "Movie credits coming next";
+
+          row.appendChild(movieCell);
+
+          table.appendChild(row);
+        });
+      }
+
+      async function searchPeople() {
+        const name = document.getElementById("personSearch").value.trim();
+
+        if (!name) {
+          loadPeople();
+          return;
+        }
+
+        try {
+          const response = await fetch(
+            "/api/people/search?name=" + encodeURIComponent(name),
+          );
+
+          if (!response.ok) {
+            throw new Error("Could not search people.");
+          }
+
+          const people = await response.json();
+
+          displayPeople(people);
+        } catch (error) {
+          alert(error.message);
+          console.error(error);
+        }
+      }
+
+      document
+        .getElementById("addPersonForm")
+        .addEventListener("submit", async function (event) {
+          event.preventDefault();
+
+          const person = {
+            name: document.getElementById("name").value.trim(),
+            gender: document.getElementById("gender").value,
+            birthDate: document.getElementById("birthDate").value || null,
+            birthPlace: document.getElementById("birthPlace").value.trim(),
+            biography: document.getElementById("biography").value.trim(),
+          };
+
+          const csrfToken =
+            document.querySelector('meta[name="_csrf"]').content;
+
+          const csrfHeader = document.querySelector(
+            'meta[name="_csrf_header"]',
+          ).content;
+
+          try {
+            const response = await fetch("/api/people", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                [csrfHeader]: csrfToken,
+              },
+              body: JSON.stringify(person),
+            });
+
+            if (!response.ok) {
+              throw new Error(
+                "Could not add person. Status: " + response.status,
+              );
+            }
+
+            alert("Person added successfully!");
+
+            document.getElementById("addPersonForm").reset();
+
+            loadPeople();
+          } catch (error) {
+            alert(error.message);
+            console.error(error);
+          }
+        });
+
+      loadPeople();
+    </script>
+  </body>
+</html>
