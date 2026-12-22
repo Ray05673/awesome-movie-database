@@ -31,3 +31,32 @@ build/
 
 ### VS Code ###
 .vscode/
+
+
+# Maven build files
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Environment variables
+.env
+.env.*
+
+# Application configuration containing secrets
+src/main/resources/application.properties
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Database backups
+*.bak
+*.backup
+*.dump
