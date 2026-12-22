@@ -60,3 +60,6 @@ Thumbs.db
 *.bak
 *.backup
 *.dump
+
+# Keep local startup script out of GitHub
+start-project-database.ps1
